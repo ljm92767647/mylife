@@ -18,3 +18,7 @@ Checked 2026-10-07.
 
 3D runtime: Three.js 0.180.0 (MIT)
 https://github.com/mrdoob/three.js/blob/r180/LICENSE
+
+웹폰트: DM Sans (SIL Open Font License 1.1)
+https://fonts.google.com/specimen/DM+Sans
+라이선스 전문: dist/fonts/DM-Sans-OFL.txt
