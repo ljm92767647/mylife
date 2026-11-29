@@ -1,0 +1,98 @@
+/* MY LIFESTYLE — PANORAMA
+   현재 배경색(페이퍼)은 유지하고, 글씨체와 화면 구조만 C안으로.
+   02 / 03 페이지는 글씨체와 상단바만 적용된다. */
+@font-face{font-family:'LF Sans';src:url('fonts/dm-sans-variable.ttf') format('truetype');
+ font-weight:100 900;font-display:swap}
+
+:root{
+  --lf-sans:'LF Sans',Arial,'Malgun Gothic',sans-serif;
+  --lf-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --lf-bar:rgba(243,246,245,.86);
+}
+body{font-family:var(--lf-sans);letter-spacing:-.005em}
+.serif,h1,h2,h3{font-family:var(--lf-sans)}
+:target{scroll-margin-top:76px}
+
+/* ───────── 상단바 (전 페이지 공통) ───────── */
+.header{position:sticky;top:0;z-index:50;height:56px;min-height:0;
+ background:var(--lf-bar);backdrop-filter:saturate(1.3) blur(16px);
+ border-bottom:1px solid var(--line);padding:0 clamp(16px,3vw,40px);gap:16px}
+.brand{gap:0;font-size:10px;font-weight:500;letter-spacing:.34em;line-height:1}
+.brand br{display:none}
+.brand-mark{display:none}
+.nav{gap:clamp(14px,2.2vw,30px);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
+.nav a{padding:4px 0;border:0;color:var(--muted);position:relative}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current=page]{color:var(--ink)}
+.nav a[aria-current=page]::after{content:'';position:absolute;left:0;right:0;bottom:-2px;
+ height:1px;background:var(--teal)}
+@media(min-width:701px){.nav{position:absolute;left:50%;transform:translateX(-50%)}}
+
+/* ───────── 공통 타이포 ───────── */
+.eyebrow{font-family:var(--lf-mono);font-size:9.5px;letter-spacing:.22em;font-weight:400}
+.page-heading h1{font-weight:300;letter-spacing:-.035em}
+.section-title{font-weight:300;letter-spacing:-.035em}
+.room-detail h2,.yacht-lead h2,.spec-section h2{font-weight:200;letter-spacing:-.045em}
+.room-detail .dimension,.hero-stats strong{font-family:var(--lf-sans);font-weight:200;letter-spacing:-.03em}
+.yacht-copy h1{font-weight:200;letter-spacing:-.05em}
+.control-label,.viewer-caption,.compass,.seg,.viewer-controls button,.viewer-controls label,
+.room-picker button,.gallery figcaption,.spec-table th,.notice,.footer,.source-link{letter-spacing:0}
+
+/* ───────── 01 My Homes — 풀스크린 3분할 ───────── */
+main:has(.homes-grid){display:flex;flex-direction:column;height:calc(100vh - 56px);min-height:470px;box-sizing:border-box}
+
+.home-intro{max-width:none;margin:0;width:100%;align-items:baseline;gap:20px;
+ padding:clamp(28px,4.6vh,54px) clamp(16px,3vw,40px) clamp(20px,2.6vh,30px)}
+.home-intro h1{font-weight:200;font-size:clamp(42px,5.6vw,86px);letter-spacing:-.05em;
+ line-height:.94;margin:0}
+.home-intro::after{content:'THREE PLACES / SEOUL · BUSAN';font-family:var(--lf-mono);
+ font-size:9.5px;letter-spacing:.26em;color:var(--muted);white-space:nowrap}
+
+.homes-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;padding:0;max-width:none;
+ height:calc(100vh - 56px - 176px);min-height:430px;border-top:1px solid var(--line)}
+main:has(.homes-grid) .homes-grid{height:auto;flex:1;min-height:0}
+.home-card{position:relative;overflow:hidden;margin:0;border-left:1px solid var(--line)}
+.home-card:first-child{border-left:0}
+.home-photo{height:100%;border-radius:0;background:#0f1416}
+.home-photo img{filter:grayscale(.2) brightness(.74) contrast(1.08);
+ transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.home-card:hover img{transform:scale(1.045)}
+.home-photo::after{background:linear-gradient(rgba(6,8,8,.28) 0%,rgba(6,8,8,.08) 26%,
+ rgba(5,7,7,.62) 62%,rgba(4,6,6,.95) 100%)}
+.photo-number{left:0;right:0;top:22px;bottom:auto;text-align:center;font-family:var(--lf-mono);
+ font-size:11px;letter-spacing:.34em;color:#fff;opacity:.72}
+.home-meta{position:absolute;left:0;right:0;bottom:0;z-index:2;margin:0;border:0;
+ padding:0 clamp(18px,1.9vw,30px) clamp(24px,3.4vh,38px)}
+.home-meta .eyebrow{font-size:9px;letter-spacing:.26em;color:#cfd8d4}
+.home-meta h2{font-size:clamp(19px,1.7vw,26px);font-weight:400;letter-spacing:-.025em;
+ margin:10px 0 8px;color:#fff}
+.home-meta p{font-size:12.5px;line-height:1.75;color:#c3cbc9;margin:0 0 14px}
+.home-card .pill{border:1px solid rgba(255,255,255,.3);border-radius:0;font-family:var(--lf-mono);
+ font-size:9px;letter-spacing:.2em;padding:5px 10px;color:#dde3e1}
+.home-card .text-link{font-family:var(--lf-mono);font-size:9.5px;letter-spacing:.2em;color:#fff;
+ border-bottom:1px solid #fff;padding-bottom:4px}
+
+@media(max-width:1000px){
+ .homes-grid{grid-template-columns:1fr 1fr}
+ .home-card:last-child{grid-column:1/-1}
+ .home-card:last-child .home-photo{height:100%}}
+
+@media(max-width:700px){
+ .header{height:52px;padding:0 16px;flex-wrap:nowrap;min-height:0}
+ .brand{font-size:9px;letter-spacing:.26em;gap:0}
+ .brand span:last-child{display:none}
+ .brand-mark{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--ink);
+  border-radius:50%;font-family:var(--lf-sans);font-size:11px;font-weight:500;letter-spacing:0;padding:0}
+ .nav{gap:12px;font-size:9px;letter-spacing:.14em;margin-left:auto;flex-wrap:nowrap}
+ .nav a{padding:4px 0;white-space:nowrap}
+ main:has(.homes-grid){display:block;height:auto;min-height:0}
+ .home-intro{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:26px 18px 18px}
+ .home-intro h1{font-size:clamp(40px,12vw,58px)}
+ .homes-grid{display:block;height:auto;border-top:1px solid var(--line)}
+ main:has(.homes-grid) .homes-grid{flex:none}
+ .home-card{margin:0;border-left:0;border-bottom:1px solid var(--line);height:60vh;min-height:360px}
+ .home-card:last-child{border-bottom:0}
+ .home-photo,.home-card:last-child .home-photo{height:100%}
+ .home-meta{padding:0 18px 26px}
+ /* 첫 카드 자동 전환 패널도 같은 레이아웃을 따른다 */
+ .home-card>[aria-hidden]>div{position:relative;height:100%}}
