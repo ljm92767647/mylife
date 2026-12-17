@@ -1,4 +1,4 @@
-import {stalls} from './rooms.js?v=20261018-dining-four-per-side';
+import {stalls} from './rooms.js?v=20261218-villa';
 // All bounding sizes and positions are metres, shared without rescaling by SVG and 3D.
 export function furnishings(r){
  const a=[];
@@ -14,8 +14,8 @@ export function furnishings(r){
  if(r.type==='sleep'){
   const big=r.id==='guest-a'||r.id==='guest-b',small=r.id==='guest-c'||r.id==='guest-d';
   if(small){
-   F('침대',1.65,2.2,1.4,2,.6,'#eee4ce','bed');F('벽붙임 옷 수납장',.05,.05,1.6,.6,2.1,'#b7a384');
-   F('소형 책상',.25,4,1.1,.45,.75,'#b49d7d','table');chair(.57,3.3,'s','책상 의자');TV(.08,1.9,1.11,'e','서쪽 벽 TV');a[a.length-1].h=1.7;
+   F('침대',1.65,r.d-3,1.4,2,.6,'#eee4ce','bed');F('벽붙임 옷 수납장',.05,.05,1.6,.6,2.1,'#b7a384');
+   F('소형 책상',.25,r.d-.55,1.1,.45,.75,'#b49d7d','table');chair(.57,r.d-1.3,'s','책상 의자');TV(.08,r.d-3.3,1.11,'e','서쪽 벽 TV');a[a.length-1].h=1.7;
   }else if(big){
    F('퀸 침대',5.75,3.9,1.6,2,.6,'#eee4ce','bed');F('벽붙임 행거',2.6,.05,1.5,.5,1.75,'#81938b','rack');F('벽붙임 옷장',4.3,.05,1.8,.6,2.1,'#b7a384');F('벽붙임 이불장',.05,6.5,.6,1.3,2,'#b6a286','shelf');
    TV(.08,3.9,1.22,'e','서쪽 벽 TV');F('손님 책상',6.35,7.2,1.2,.6,.75,'#b49d7d','table');chair(6.72,6.5,'s','책상 의자');
@@ -27,7 +27,7 @@ export function furnishings(r){
  }
  switch(r.id){
  case 'entry-side':F('현관 벽붙임 신발장',.2,.0,1.2,.35,1.1,'#b39c7c','shoecabinet');F('현관 실내화 거치대',1.55,.0,.6,.3,.8,'#78968c','slipperrack');break;
- case 'entry-terrace':F('테라스 입구 벽붙임 신발장',4.3,1.57,.8,.28,.9,'#b39c7c','shoecabinet');F('테라스 입구 실내화 거치대',5.7,1.55,.6,.3,.8,'#78968c','slipperrack');break;
+ case 'entry-terrace':F('테라스 입구 벽붙임 신발장',4.3,1.67,.8,.28,.9,'#b39c7c','shoecabinet');F('테라스 입구 실내화 거치대',5.7,1.65,.6,.3,.8,'#78968c','slipperrack');break;
  case 'parking':
   [0,3,6,12,18,25,33,40].forEach((i,k)=>{const s=stalls[i];F('P'+s.number+' · SUV 5.06 × 1.98 m',s.x-r.x+.36,s.z-r.z+.22,1.98,5.06,1.8,['#eef0e9','#527585','#293e48'][k%3],'car')});
   for(let i=0;i<8;i++)F('EV '+(i+1)+' 충전기',stalls[i].x-r.x+1.1,-1.8-r.z,.45,.25,1.3,'#3a9b82','charger');break;
@@ -42,6 +42,15 @@ export function furnishings(r){
  case 'gaming':for(let i=0;i<5;i++)PC(.25+i*1.7,.2,i+1);
   for(let i=0;i<2;i++){F('GTElite 레이싱 리그 '+(i+1),.5+i*1.5,3.1,.825,1.48,.865,'#536472','racing');TV(.55+i*1.5,3.05,.72,'s','레이싱 PC '+(i+1))}sofa(5.1,3.1,'e');TV(8.7,3.4,1.67,'w','Xbox TV');F('Xbox',8.3,5.45,.151,.151,.301,'#263e34');break;
  case 'board':F('72인치 8인 원탁',2.0855,2.1,1.829,1.829,.762,'#b99a73','roundtable');for(let i=0;i<8;i++){const angle=i*Math.PI/4;const f=chair(3+1.43*Math.cos(angle)-.225,3.0145+1.43*Math.sin(angle)-.235,'n','원탁 의자 '+(i+1));f.angle=-angle-Math.PI/2} shelf(.3,.15,5.4);break;
+ case 'lounge':
+  sofa(.5,4.85,'s','남향 4인 소파');
+  F('5인 원탁',1.65,1.75,1.4,1.4,.75,'#b8936d','roundtable');
+  for(let i=0;i<5;i++){
+   const a=-Math.PI/2+i*2*Math.PI/5;
+   const seat=chair(2.35+1.1*Math.cos(a)-.225,2.45+1.1*Math.sin(a)-.235,'n','거실 원탁 의자 '+(i+1));
+   seat.angle=Math.PI/2-a;
+  }
+  break;
  case 'living':TV(.08,2.1,2.235,'e','서쪽 벽 100인치 TV');F('벽쪽 미디어 콘솔',.18,1.8,.45,3,.5,'#b7a081','table');sofa(4.5,.3,'w');sofa(4.5,3.65,'w');F('커피 테이블 A',2.7,1.2,.8,1.2,.42,'#b99f7e','table');F('커피 테이블 B',2.7,4.55,.8,1.2,.42,'#b99f7e','table');F('PlayStation',.2,3.4,.1,.26,.39,'#e5ece8');for(const z of [1.3,5])F('스피커',.1,z,.32,.25,1.1,'#254047');F('세로형 8인 식탁 · 양쪽 4인',7.95,1.55,1.1,3.2,.74,'#b99a73','table');for(let i=0;i<4;i++){const z=1.55+.4+i*.8-.235;chair(7.3,z,'e','식탁 서쪽 의자 '+(i+1));chair(9.25,z,'w','식탁 동쪽 의자 '+(i+1));}break;
  case 'kitchen':
   F('벽면 조리대',2,.15,5.7,.6,.9,'#c2b59b','counter');F('싱크대',4,.18,.8,.5,.94,'#bdc9c1','sink');F('60 cm 쿡탑',6.5,.18,.6,.52,.95,'#31434a','mixer');F('냉장고',7.05,1.2,.9,.72,1.83,'#bac9c5');F('60 cm 오븐',7.15,2,.6,.6,.9,'#384d51');F('60 cm 식기세척기',7.15,2.65,.6,.6,.85,'#aebfba');F('아일랜드',2.8,2.15,3,1.1,.9,'#c1b293','table');break;

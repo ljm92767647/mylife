@@ -71,7 +71,7 @@ rooms.push(r('outdoor-parking','남쪽 야외 주차 · 14대','SITE',39.5,66,37
 rooms.push(r('outdoor-parking-n','중앙 야외 주차 · 14대','SITE',39.5,25.5,37.8,5.5,'service',['2.7 × 5.5 m 구획 14개','남쪽 6 m 통로']));rooms.push(r('outdoor-parking-e','동쪽 야외 주차 · 8대','SITE',85.5,20,21.6,5.5,'service',['2.7 × 5.5 m 구획 8개','남쪽 6 m 통로']));
 // Tighter living wing and pool-side camping; retain all five south-facing bedrooms.
 update('living',{w:11.5,d:6.8,items:['78.2 m² 열린 거실','서쪽 벽 100인치 TV · 4인 소파 2개','남북 세로형 식탁 · 1.1 × 3.2 m','긴 양쪽 면에 4인씩 · 총 8석','양 끝 좌석 없음 · 소파 쪽 통로 1.85 m'],note:'소파 뒤 식탁을 90도 돌려 남북으로 길게 배치했습니다. 크기는 폭 1.1 × 길이 3.2 m이며, 긴 서쪽·동쪽 면에 각각 4명씩 앉습니다. 북쪽·남쪽 양 끝에는 의자가 없습니다. 부엌 안 식탁은 삭제했습니다. 의자를 놓은 상태에서 소파 쪽 약 1.85 m, 주방 쪽 약 1.80 m 통로가 남습니다.'});
-update('bed-hall',{z:15.4,w:11.5,items:['주인방·작은 손님방 C 출입']});
+update('bed-hall',{z:15.4,w:11.5,items:['주인방과 손님방 C 사이의 복도로 연결']});
 update('master',{z:16.8});update('guest-c',{z:16.8});update('guest-d',{level:'2F',x:16,z:8.6});
 update('kitchen',{x:11.5});update('billiard',{x:19.5});update('bbq',{x:11.5});
 update('pool',{x:1,z:29});update('sun-n',{x:1,z:26});update('sun-s',{x:1,z:35.5});
@@ -81,10 +81,23 @@ update('fire-zone',{x:19,z:37.5});
 update('hall-1',{doors:[],items:['현관 미닫이문으로 연결','거실과 열린 연결','각 오락실 독립 출입']});
 update('kitchen',{doors:[],windows:[],note:'서쪽 거실과는 열린 공간을 유지합니다. 남쪽 신발장 현관의 맨 왼쪽 미닫이문으로 들어간 뒤 별도 외부 미닫이문을 통해 지붕 테라스로 나갑니다.'});
 rooms.push(r('entry-side','집 옆 현관','1F',0,6.4,2.6,2.2,'hall',['사방 벽으로 구획한 신발장 현관','서쪽 외부 미닫이문 · 폭 1.4 m','동쪽 복도 연결 미닫이문 · 폭 1.4 m','벽붙임 신발장 1.2 × 0.35 m','실내화 거치대 0.6 × 0.3 m'],{entrance:true,parent:'hall-1',doors:[{...D('w',.4,1.4),sliding:true},{...D('e',.4,1.4),sliding:true}],note:'외부 → 서쪽 미닫이문 → 신발장 현관 → 동쪽 미닫이문 → 집 안 복도 순서입니다. 신발장과 실내화 거치대는 북쪽 벽에 붙였습니다. 낮은 벽 보기에서는 내부를 볼 수 있도록 벽을 낮춰 표시합니다.'}));
-rooms.push(r('entry-terrace','주방 · 지붕 테라스 출입구','1F',11.5,16.9,6.5,1.9,'hall',['사방 벽으로 구획한 신발장 현관','맨 왼쪽 북쪽 벽: 주방 연결 미닫이문 · 폭 1.2 m','남쪽 벽: 지붕 테라스 미닫이문 · 폭 2.4 m','벽붙임 신발장 0.8 × 0.28 m','실내화 거치대 0.6 × 0.3 m'],{entrance:true,parent:'kitchen',doors:[{...D('s',1.6,2.4),sliding:true},{...D('n',.15,1.2),sliding:true}],windows:[{side:'s',at:5.5,width:.8,height:.6,sill:1.4}],note:'주방 연결문은 신발장 구역의 맨 왼쪽 북쪽 벽에 있습니다. 주방 → 왼쪽 미닫이문 → 벽으로 분리된 신발장 현관 → 남쪽 외부 미닫이문 → 지붕 테라스로 이어집니다. 축소한 신발장과 실내화 거치대는 남쪽 문 동쪽 벽에 유지하며, 식탁은 주방 안쪽으로 옮긴 상태를 유지합니다.'}));
+rooms.push(r('entry-terrace','주방 · 지붕 테라스 출입구','1F',11.5,16.9,6.5,1.9,'hall',['사방 벽으로 구획한 신발장 현관','맨 왼쪽 북쪽 벽: 주방 연결 미닫이문 · 폭 1.2 m','남쪽 벽: 지붕 테라스 미닫이문 · 폭 2.4 m','벽붙임 신발장 0.8 × 0.28 m','실내화 거치대 0.6 × 0.3 m'],{entrance:true,doors:[{...D('s',1.6,2.4),sliding:true},{...D('n',.15,1.2),sliding:true}],windows:[{side:'s',at:5.5,width:.8,height:.6,sill:1.4}],note:'주방 연결문은 신발장 구역의 맨 왼쪽 북쪽 벽에 있습니다. 주방 → 왼쪽 미닫이문 → 벽으로 분리된 신발장 현관 → 남쪽 외부 미닫이문 → 지붕 테라스로 이어집니다. 축소한 신발장과 실내화 거치대는 남쪽 문 동쪽 벽에 유지하며, 식탁은 거실에 있습니다.'}));
+// Private bedroom entries face each other across a north-connected passage.
+update('master',{doors:[D('e',1,.95)],note:'동쪽 침실 복도에서 들어갑니다. 남향 창과 서쪽 벽 TV, 개인 화장실을 유지했습니다.'});
+update('guest-c',{x:9.5,d:7,doors:[D('w',1,.95)],note:'주인방 맞은편 복도에서 출입합니다. 남쪽 창은 주인방과 같은 선에 있습니다.'});
+update('guest-a',{doors:[D('e',1.05,.95)]});
+update('guest-b',{x:12,doors:[D('e',1,.95)]});
+update('guest-d',{x:21.5,d:8,doors:[D('w',1,.95)],note:'큰 손님방 B 맞은편 복도에서 출입합니다. 남쪽 창은 A·B와 같은 선에 있습니다.'});
+for(const [id,level,x,z,d,pair] of [['passage-c','1F',8,16.8,7,'주인방 · 손님방 C'],['passage-d','2F',20,8.6,8,'큰 손님방 B · 손님방 D']]){
+ rooms.push(r(id,'복도',level,x,z,1.5,d,'hall',[pair+' 양쪽 출입','폭 1.5 m · 북쪽 공용 복도 연결'],{passage:true,openSides:['n'],windows:[{side:'s',at:.3,width:.9,sill:.25,height:2.35}]}));
+}
+rooms.push(r('lounge','2층 거실','2F',8,8.6,4,8,'living',['남향 통창 3.6 × 2.6 m','통창을 바라보는 4인 소파','5인 원탁과 의자 5개','서쪽 문으로 큰 손님방 A 연결'],{openSides:['n'],windows:[{side:'s',at:.2,width:3.6,sill:.1,height:2.6}],note:'북쪽 공용 복도에서 바로 들어오는 32 m² 거실입니다. 원탁 서쪽으로 큰 손님방 A까지 통로를 비워 두었습니다.'}));
+update('kitchen',{d:8.2});
+update('entry-terrace',{x:13,z:16.8,d:2});
+update('bbq',{x:13});
 export const houseEntrances=rooms.filter(r=>r.entrance);
 export const levelNames={SITE:'전체 부지',B1:'지하 1층','1F':'1층','2F':'2층'};
 export const bounds={SITE:{x:-12,z:-7,w:124,d:85},B1:{x:-10,z:-5,w:51,d:47},'1F':{x:-2,z:-3,w:40,d:32},'2F':{x:-2,z:-3,w:40,d:23}};
-export const footprint={'1F':[[0,0],[36,0],[36,8.6],[32.5,8.6],[32.5,13.1],[29.5,13.1],[29.5,18.8],[11.5,18.8],[11.5,21.3],[8,21.3],[8,23.8],[0,23.8]],'2F':[[0,0],[36,0],[36,8.6],[19.5,8.6],[19.5,13.1],[16,13.1],[16,16.6],[0,16.6]]};
+export const footprint={'1F':[[0,0],[36,0],[36,8.6],[32.5,8.6],[32.5,13.1],[29.5,13.1],[29.5,18.8],[13,18.8],[13,23.8],[0,23.8]],'2F':[[0,0],[36,0],[36,8.6],[25,8.6],[25,16.6],[0,16.6]]};
 export const stalls=undergroundStalls;
 export const requirements=rooms.filter(x=>x.type!=='hall'||x.entrance).map(x=>[x.name,x.items.join(' · '),x.id]);
