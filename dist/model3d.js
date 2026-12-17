@@ -1,3 +1,4 @@
+import {atelier} from './atelier.js?v=20261218-studio';
 import {parcels,ramp,gardenPath,gates,fencePieces,estateOutline,garageOutline,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -8,7 +9,7 @@ export function createModel(host,onSelect){
  const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,600);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=5;controls.maxDistance=350;controls.target.set(0,0,0);
  scene.add(new THREE.HemisphereLight('#e9f6fc','#697a61',2.7));const sun=new THREE.DirectionalLight('#fff0da',3);sun.position.set(-20,45,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;sun.shadow.bias=-.001;scene.add(sun);
  let root=new THREE.Group();scene.add(root);let activeLevel='1F',offset={x:18,z:12},selectables=[],floorMeshes=[],labelSprites=[],options={},dragStart=null;
- const materials=new Map();
+ const materials=new Map(),studio=atelier();let detail;
  function mat(color,extra={}){let key=color+JSON.stringify(extra);if(!materials.has(key))materials.set(key,new THREE.MeshStandardMaterial({color,roughness:.78,...extra}));return materials.get(key)}
  function addMesh(geo,m,x,y,z,room,parent=root){const o=new THREE.Mesh(geo,m);o.position.set(x-offset.x,y,z-offset.z);o.castShadow=true;o.receiveShadow=true;if(room)o.userData.room=room;parent.add(o);if(room)selectables.push(o);return o}
  function box(x,z,w,d,h,color,y=0,room=null,extra={}){return addMesh(new THREE.BoxGeometry(w,h,d),mat(color,extra),x+w/2,y+h/2,z+d/2,room)}
@@ -20,10 +21,11 @@ export function createModel(host,onSelect){
  const all=(r.entrance?[r]:list).flatMap(v=>[...(v.doors||[]).map(o=>doorway(v,o)),...(v.windows||[]).map(o=>({...doorway(v,o),glass:true})),...(v.openSides||[]).map(side=>({...doorway(v,{side,at:0,width:['n','s'].includes(side)?v.w:v.d}),open:true}))]);
  for(const side of ['n','s','e','w']){let wall=doorway(r,{side,at:0,width:['n','s'].includes(side)?r.w:r.d});let start=wall.axis==='x'?wall.x:wall.z,end=start+wall.length;
  let openings=all.filter(a=>a.axis===wall.axis&&Math.abs((a.axis==='x'?a.z:a.x)-(wall.axis==='x'?wall.z:wall.x))<.05&&a.end>start&&a.start<end).sort((a,b)=>a.start-b.start);let at=start;
- function segment(from,to,height=h,y=0,clr='#e7e4d8'){if(to-from<.02||height<=0)return;if(wall.axis==='x')box(from,wall.z-.08,to-from,.16,height,clr,y,r.id);else box(wall.x-.08,from,.16,to-from,height,clr,y,r.id)}
+ function segment(from,to,height=h,y=0,clr='#e7e4d8'){if(to-from<.02||height<=0)return;if(activeLevel!=='SITE')detail.trim(r,wall,from,to,y,height,options.lowWalls);if(wall.axis==='x')box(from,wall.z-.08,to-from,.16,height,clr,y,r.id);else box(wall.x-.08,from,.16,to-from,height,clr,y,r.id)}
  for(const a of openings){const st=Math.max(start,a.start),en=Math.min(end,a.end);segment(at,st);
  if(a.glass){const sill=a.o.sill??.65,gh=a.o.height??2.05;segment(st,en,Math.min(h,sill));if(h>sill+gh)segment(st,en,h-sill-gh,sill+gh);
  if(a.r.id===r.id){const slide=a.o.sliding&&options.windowsOpen,span=slide?(en-st)*.25:en-st;const opts=a.o.privacy?{transparent:false}:{transparent:true,opacity:.25,depthWrite:false};
+ if(activeLevel!=='SITE')detail.frame(r,wall,st,st+span,sill,gh);
  if(wall.axis==='x')box(st,wall.z-.035,span,.07,gh,a.o.privacy?'#dbe3dc':'#86bdc1',sill,r.id,opts);else box(wall.x-.035,st,.07,span,gh,'#86bdc1',sill,r.id,opts);
  if(a.o.sliding)text(slide?'통창 열림 · 외기 개방':'닫을 수 있는 슬라이딩 통창',r.x+r.w/2,r.z-.2,1.4);if(a.o.privacy){box(st+.05,wall.z-.08,.1,.12,gh,'#617870',sill,r.id);box(st+.1,wall.z+.02,.8,.06,gh,'#dbe3dc',sill,r.id)}if(a.o.privacy)text('불투명 환기창 · 10 cm 개방',r.x+5.9,r.z-.2,1.2);
  }}else if(!a.open){if(h>2.2)segment(st,en,h-2.2,2.2);
@@ -34,6 +36,7 @@ export function createModel(host,onSelect){
  if(r.ensuite){const e=r.ensuite;box(r.x+e.w-.08,r.z,.16,e.d,h,'#dbe3dc',0,r.id);box(r.x,r.z+e.d-.08,e.w-1.1,.16,h,'#dbe3dc',0,r.id);box(r.x+e.w-1.1,r.z+e.d,.06,.9,options.lowWalls?.7:2.15,'#b59877',0,r.id);}
  }
  function drawFurniture(r){for(const f of furnishings(r)){
+  if(detail.furniture(r,f))continue;
   let {x,z,w,d,h,color,kind}=f;const id=r.id;const entryBase=activeLevel==='SITE'&&r.entrance?.18:0;
   if(kind==='shoecabinet'){box(x,z,w,d,h,color,entryBase,id);for(let i=0;i<2;i++){box(x+.02+i*w/2,z+d-.025,w/2-.04,.035,h-.06,'#c3ae8b',entryBase+.03,id);box(x+w/2-.08+i*.16,z+d+.01,.025,.035,.12,'#576b62',entryBase+h*.52,id)}continue;}
   if(kind==='slipperrack'){for(const xx of [x,x+w-.04])box(xx,z,.04,d,h,color,entryBase,id);for(let tier=0;tier<3;tier++){const y=entryBase+.08+tier*.23;box(x,z,w,d,.035,color,y,id);for(let pair=0;pair<2;pair++)for(let shoe=0;shoe<2;shoe++)box(x+.045+pair*.28+shoe*.105,z+.045,.085,.20,.04,'#eadfc5',y+.035,id)}continue;}
@@ -70,7 +73,15 @@ export function createModel(host,onSelect){
   box(x,z,w,d,h,color,0,id);
   if(kind==='mixer')for(let i=0;i<7;i++)cylinder(x+.15+i*.13,z+.15,.05,.05,.06,i%2?'#afc2b4':'#4d656f',h,id);
  }}
- function drawStairs(r){box(r.x,r.z,r.w,r.d,.08,'#d2cbbb',0,r.id);for(let flight=0;flight<2;flight++)for(let i=0;i<10;i++){let zi=flight===0?i:9-i;box(r.x+.2+flight*1.8,r.z+.5+zi*.3,1.4,.3,.08,'#bfae92',.17*(i+1+flight*10),r.id)}box(r.x+.2,r.z+3.5,3.2,1.2,.1,'#d2c6af',1.7,r.id);}
+ function drawStairs(r){
+  for(let k=0;k<2;k++)for(let i=0;i<10;i++){
+   const x=r.x+.2+1.8*k,z=r.z+.5+(k?9-i:i)*.3,y=.17*(i+1+k*10);
+   box(x,z,1.4,.3,.17,'#987654',y-.17,r.id);
+   box(x,z+(k?.27:0),1.4,.03,.012,'#f2d7ab',y+.08,r.id);
+   if(i%3===0)cylinder(x+(k?0:1.34),z,.055,.055,.88,'#4a5555',y,r.id);
+   if(i===0)box(x+(k?0:1.34),r.z+.3,.065,3.46,.07,'#735336',.93+k*1.7+.85,r.id).rotation.x=(k?1:-1)*Math.atan(.17/.3);
+  }
+ box(r.x,r.z,r.w,r.d,.08,'#d2cbbb',0,r.id);for(let flight=0;flight<2;flight++)for(let i=0;i<10;i++){let zi=flight===0?i:9-i;box(r.x+.2+flight*1.8,r.z+.5+zi*.3,1.4,.3,.08,'#bfae92',.17*(i+1+flight*10),r.id)}box(r.x+.2,r.z+3.5,3.2,1.2,.1,'#d2c6af',1.7,r.id);}
  function court(r){const c=r.court;let x=r.x+c.x,z=r.z+c.z,w=c.w,d=c.d,id=r.id,y=.14;
  box(x,z,w,d,.025,id==='basket'?'#c7ab7e':id==='tennis'?'#638c99':'#719776',.08,id);
  line([[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],[x,y,z]],'#f8faf4');if(!c.vertical)line([[x+w/2,y,z],[x+w/2,y,z+d]],'#f8faf4');
@@ -87,8 +98,8 @@ export function createModel(host,onSelect){
   const groundWest=[[0,8.6],[2.6,8.6],[2.6,8.2],[3.05,8.2],[3.05,6.8],[2.6,6.8],[2.6,6.4],[0,6.4]];
   const ground=footprint['1F'].flatMap(p=>p[0]===11.5&&p[1]===18.8?[[18,18.8],[18,16.9],[12.85,16.9],[12.85,16.45],[11.65,16.45],[11.65,16.9],[11.5,16.9],p]:[p]).concat(groundWest);
   const upper=footprint['2F'].concat(westCut);
-  slab(footprint['1F'],'#acbdb7',.1,.08,'living');slab(ground,'#e3e4d9',.18,3.1,'living');slab(upper,'#d7ded3',3.28,3.1,'guest-b');slab(upper,'#425b61',6.38,.15,'guest-b');
-  for(const r of rooms.filter(r=>r.south)){const win=r.windows[0];box(r.x+win.at,r.z+r.d+.01,win.width,.04,1.8,'#58949b',r.level==='1F'?1:4,'living')}text('펜션 · 내부 보기',16,12,2.8,'living');
+  slab(footprint['1F'],'#acbdb7',.1,.08,'living');slab(ground,'#e3e4d9',.18,3.1,'living');slab(upper,'#d7ded3',3.28,3.1,'guest-b');slab(upper,'#46565c',6.38,.15,'guest-b');studio.skin(root.children.at(-1),'roof');detail.facade(footprint,rooms);
+  text('펜션 · 내부 보기',16,12,2.8,'living');
  }
  function entryFacade(r){
   const first=root.children.length,previous=options;
@@ -98,35 +109,42 @@ export function createModel(host,onSelect){
   options=previous;
   if(activeLevel==='SITE')text(r.id==='entry-side'?'미닫이문 현관 · 복도 연결':'신발장 현관 · 맨 왼쪽 주방 연결',r.x+r.w/2,r.z+r.d/2,1.5,r.id);
  }
- function parkingLines(list,aisles,room){for(const t of aisles)box(t.x,t.z,t.w,t.d,.015,'#adc4b7',.075,room);for(const t of list){box(t.x,t.z,t.w,t.d,.015,t.ev?'#bddfcd':'#d3ddd2',.08,room);line([[t.x,.12,t.z+t.d],[t.x,.12,t.z],[t.x+t.w,.12,t.z],[t.x+t.w,.12,t.z+t.d]],'#fbfcf5');text((t.ev?'EV ':'P')+t.number,t.x+t.w/2,t.z+t.d-.5,.7);}}
+ function parkingLines(list,aisles,room){const basement=room==='parking';for(const t of aisles)box(t.x,t.z,t.w,t.d,.015,basement?'#697a80':'#adc4b7',.075,room);for(const t of list){if(basement)detail.parking(t);box(t.x,t.z,t.w,t.d,.015,t.ev?'#418e80':basement?'#95a1a4':'#d3ddd2',.08,room);line([[t.x,.12,t.z+t.d],[t.x,.12,t.z],[t.x+t.w,.12,t.z],[t.x+t.w,.12,t.z+t.d]],'#fbfcf5');text((t.ev?'EV ':'P')+t.number,t.x+t.w/2,t.z+t.d-.5,.7);}}
  function boundaries(){for(const f of fencePieces()){const length=f.end-f.start;if(f.axis==='x')box(f.start,f.z-.08,length,.16,1.5,'#869b83');else box(f.x-.08,f.start,.16,length,1.5,'#869b83');}
  for(const g of gates){const horizontal=g.axis==='x';for(const at of [0,g.width])box(g.x+(horizontal?at:0)-.08,g.z+(horizontal?0:at)-.08,.16,.16,1.8,'#506f65');const leaf=g.width/2;for(const at of [0,g.width]){if(horizontal)box(g.x+at-.025,g.z,.05,leaf,1.4,'#668980');else box(g.x,g.z+at-.025,leaf,.05,1.4,'#668980');}text(g.name,g.x+(horizontal?g.width/2:0),g.z+(horizontal?0:g.width/2),1.1);}}
  function drawRamp(base){const t=ramp;let vertices=[];const ranges=[0,3,31.8,34.8],levels=[base,base,base-3.6,base-3.6];for(let i=0;i<3;i++){const a=[t.x,levels[i],t.z+ranges[i]],b=[t.x+t.w,levels[i],t.z+ranges[i]],c=[t.x+t.w,levels[i+1],t.z+ranges[i+1]],d=[t.x,levels[i+1],t.z+ranges[i+1]];vertices.push(...a,...b,...c,...a,...c,...d)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,mat('#a4b8b0',{side:THREE.DoubleSide}));mesh.position.set(-offset.x,0,-offset.z);root.add(mesh);box(t.landing.x,t.landing.z,t.landing.w,t.landing.d,.08,'#afc0b7',base-3.68);text('담장 밖 지하 진출입 · 6 m',-5,15,1.5);}
  function basementWalls(){const points=garageOutline;const height=options.lowWalls?.75:3.4;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];if(a[0]===b[0]){let lo=Math.min(a[1],b[1]),hi=Math.max(a[1],b[1]);if(a[0]===-5){box(-5.08,lo,.16,32.8-lo,height,'#d8e1d7');box(-5.08,38.8,.16,hi-38.8,height,'#d8e1d7')}else box(a[0]-.08,lo,.16,hi-lo,height,'#d8e1d7');}else box(Math.min(a[0],b[0]),a[1]-.08,Math.abs(b[0]-a[0]),.16,height,'#d8e1d7');}}
- function disposeRoot(){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.type==='Sprite'){o.material.map?.dispose();o.material.dispose()}if(o.material?.type==='LineBasicMaterial')o.material.dispose()});scene.remove(root);root=new THREE.Group();scene.add(root);selectables=[];floorMeshes=[];labelSprites=[];}
- function rebuild(level,selected,opt){activeLevel=level;options=opt;offset=level==='SITE'?{x:50,z:33}:level==='B1'?{x:16.5,z:18.5}:{x:18,z:10};disposeRoot();const list=rooms.filter(r=>r.level===level);if(level==='1F')list.push(rooms.find(r=>r.id==='bbq'));if(level==='SITE')list.push(...houseEntrances);
-  if(level==='SITE'){for(const p of parcels)box(p.x,p.z,p.w,p.d,.12,p.id==='home'?'#d9e5d0':'#d0dec9',-.12);box(-12,-7,124,5,.06,'#bac5c0');box(38,73,74,5,.06,'#bac5c0');box(gardenPath.x,gardenPath.z,gardenPath.w,gardenPath.d,.025,'#c8c4b4',.01);siteBuilding();drawRamp(0);boundaries();parkingLines(outdoorStalls,outdoorAisles,'outdoor-parking');}
- else if(level==='B1'){slab(garageOutline,'#acbcb3',-.3,.3);drawRamp(3.6);basementWalls();}
+ function disposeRoot(){root.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose()}if(o.geometry)o.geometry.dispose();if(o.material&&o.type==='Sprite'){o.material.map?.dispose();o.material.dispose()}if(o.material?.type==='LineBasicMaterial')o.material.dispose()});scene.remove(root);root=new THREE.Group();scene.add(root);selectables=[];floorMeshes=[];labelSprites=[];}
+ function rebuild(level,selected,opt){activeLevel=level;options=opt;offset=level==='SITE'?{x:50,z:33}:level==='B1'?{x:16.5,z:18.5}:{x:18,z:10};disposeRoot();detail=studio.start(root,offset,selectables,box);
+  const span=level==='SITE'?100:level==='B1'?34:26;
+  Object.assign(sun.shadow.camera,{left:-span,right:span,top:level==='SITE'?80:span,bottom:level==='SITE'?-80:-span,far:level==='SITE'?500:125});
+  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=level==='SITE'?-.001:-.00018;
+  sun.shadow.normalBias=level==='SITE'?0:.025;
+  const list=rooms.filter(r=>r.level===level);if(level==='1F')list.push(rooms.find(r=>r.id==='bbq'));if(level==='SITE')list.push(...houseEntrances);
+  if(level==='SITE'){for(const p of parcels){const base=box(p.x,p.z,p.w,p.d,.12,p.id==='home'?'#b3ca94':'#d0dec9',-.12);if(p.id==='home')studio.skin(base,'grass');}box(-12,-7,124,5,.06,'#bac5c0');box(38,73,74,5,.06,'#bac5c0');box(gardenPath.x,gardenPath.z,gardenPath.w,gardenPath.d,.025,'#c8c4b4',.01);siteBuilding();drawRamp(0);boundaries();parkingLines(outdoorStalls,outdoorAisles,'outdoor-parking');}
+ else if(level==='B1'){slab(garageOutline,'#879397',-.3,.3);studio.skin(root.children.at(-1),'stone');
+  for(const z of [6.5,25.5])for(let x=2;x<30;x+=2)detail.part(x,z,1,.085,.014,'#ffce73',.093);
+  for(let z=0;z<36;z+=2)detail.part(-2,z,.085,1,.014,'#ffce73',.093);drawRamp(3.6);basementWalls();}
  else slab(footprint[level],'#acbdb7',-.3,.3);
-  for(const r of list){if(r.id==='parking'){parkingLines(stalls,garageAisles,'parking');drawFurniture(r);text('44대 · EV 8 · 6 m 연결 통로',16,6.5,1.5,'parking');continue;}let f=box(r.x,r.z,r.w,r.d,.075,r.color,r.entrance&&level==='SITE'?.18:r.parent?.012:0,r.id);f.userData.baseColor=r.color;floorMeshes.push(f);
-   if(r.id==='pool'){box(r.x,r.z,r.w,r.d,.13,'#68b6bd',.08,r.id,{roughness:.3});}
+  for(const r of list){if(r.id==='parking'){parkingLines(stalls,garageAisles,'parking');drawFurniture(r);text('44대 · EV 8 · 6 m 연결 통로',16,6.5,1.5,'parking');continue;}let f=box(r.x,r.z,r.w,r.d,.075,r.color,r.entrance&&level==='SITE'?.18:r.parent?.012:0,r.id);const finish=studio.finish(r);f.userData.baseColor=finish?.[1]??r.color;f.userData.finish=finish?.[0];floorMeshes.push(f);
+   if(r.id==='pool'){detail.panel(r.x,r.z,r.w,r.d,.13,'#adf6ff',.08,'water',r.id);}
    if(!r.entrance&&((level!=='SITE'&&r.id!=='bbq')||r.indoor))roomWalls(r,list);if(r.entrance)entryFacade(r);if(r.id==='gym'){for(let xx=r.x;xx<r.x+r.w;xx++)line([[xx,.085,r.z],[xx,.085,r.z+r.d]],'#9bb3ae');for(let zz=r.z;zz<r.z+r.d;zz++)line([[r.x,.085,zz],[r.x+r.w,.085,zz]],'#9bb3ae');text('자유 주짓수 매트',r.x+4,r.z+12,1.7)}
    if(r.id.startsWith('stairs'))drawStairs(r);else drawFurniture(r);
    if(['futsal','tennis','basket'].includes(r.id))court(r);
    if(r.indoor){for(const xx of [r.x+.12,r.x+r.w-.12])for(const zz of [r.z+.12,r.z+r.d-.12])box(xx-.07,zz-.07,.14,.14,r.height||3,'#8a9c97',0,r.id);}
    if(r.roofAlways||((r.roof||r.indoor)&&opt.roofs))box(r.x-.1,r.z-.1,r.w+.2,r.d+.2,.18,'#647b73',r.height||3,r.id,{transparent:true,opacity:r.roofAlways?.38:.8});
-   if(r.id==='bbq'){box(r.x,r.z,r.w,r.d,.18,'#c2b399',0,r.id);for(const xx of [r.x+.15,r.x+r.w-.15])for(const zz of [r.z+.15,r.z+r.d-.15])box(xx-.07,zz-.07,.14,.14,3,'#7f8d7c',.18,r.id);text('주방 바로 앞 · 한 단 +0.18 m',r.x+6,r.z+4.6,1.2);}
+   if(r.id==='bbq'){detail.panel(r.x,r.z,r.w,r.d,.18,'#ca9c75',0,'deck',r.id);for(const xx of [r.x+.15,r.x+r.w-.15])for(const zz of [r.z+.15,r.z+r.d-.15])box(xx-.07,zz-.07,.14,.14,3,'#7f8d7c',.18,r.id);text('주방 바로 앞 · 한 단 +0.18 m',r.x+6,r.z+4.6,1.2);}
    if(r.type!=='hall')text(r.name+(r.south?' · 남향':''),r.x+r.w/2,r.z+r.d/2,r.level==='SITE'?2.8:r.w<5?1.8:2.5,r.id);
   }
   if(level!=='SITE'){text('N · 북쪽',18,-3,2.2);text('S · 남쪽',18,27,2.2,null,'#917440');}
-  highlight(selected);resize();reset();
+  detail.flush();highlight(selected);resize();reset();
  }
- function highlight(id){for(const f of floorMeshes){f.material=mat(f.userData.baseColor,{emissive:f.userData.room===id?'#396c53':'#000000',emissiveIntensity:.12})}}
+ function highlight(id){for(const f of floorMeshes){f.material=mat(f.userData.baseColor,{name:f.userData.finish||'',emissive:f.userData.room===id?'#396c53':'#000000',emissiveIntensity:.12});if(f.userData.finish)studio.skin(f,f.userData.finish)}}
  function reset(){const site=activeLevel==='SITE';const fit=site?Math.max(1,1.3/camera.aspect):Math.max(1,.82/camera.aspect);camera.position.set((site?85:activeLevel==='B1'?43:38)*fit,(site?85:activeLevel==='B1'?45:39)*fit,(site?95:activeLevel==='B1'?49:42)*fit);controls.target.set(0,0,0);controls.update()}
  function preset(name){const s=activeLevel==='SITE';const fit=Math.max(1,(s?1.4:.9)/camera.aspect);const distance=(s?115:activeLevel==='B1'?56:47)*fit;if(name==='top'){camera.position.set(0,distance*1.2,.01);controls.target.set(0,0,0)}else if(name==='south'){camera.position.set(0,distance*.68,distance);controls.target.set(0,0,0)}controls.update()}
  function zoom(factor){const delta=camera.position.clone().sub(controls.target);delta.multiplyScalar(1/factor);if(delta.length()>controls.minDistance&&delta.length()<controls.maxDistance)camera.position.copy(controls.target).add(delta);controls.update()}
  function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
- new ResizeObserver(resize).observe(host);const ray=new THREE.Raycaster();const mouse=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>dragStart={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(!dragStart||Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>6)return;const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);let hits=ray.intersectObjects(selectables).filter(h=>h.object.userData.room);if(hits.length)onSelect(hits[0].object.userData.room)});
+ new ResizeObserver(resize).observe(host);const ray=new THREE.Raycaster();const mouse=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>dragStart={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(!dragStart||Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>6)return;const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(selectables).map(h=>h.object.userData.ids?.[h.instanceId]??h.object.userData.room).find(Boolean);if(hit)onSelect(hit)});
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();host.insertAdjacentHTML('beforeend','<p class="viewer-caption">그래픽 화면이 중단되었습니다. 평면도를 사용하거나 페이지를 새로고침해 주세요.</p>')});
  renderer.setAnimationLoop(()=>{if(!host.classList.contains('hidden')){controls.update();renderer.render(scene,camera)}});
  function focus(id){const r=rooms.find(r=>r.id===id);if(!r)return;const center=new THREE.Vector3(r.x+r.w/2-offset.x,0,r.z+r.d/2-offset.z);const distance=Math.max(r.w,r.d)*1.4;controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(distance*.65,distance,distance*.9));controls.update()}
