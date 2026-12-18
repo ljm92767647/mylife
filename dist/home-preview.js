@@ -28,16 +28,33 @@
   // 접힌 칸 두께 = 처음 화면에서 제목 아래 남은 높이의 1/3 (펼쳐도 그대로 유지)
   const main = rows.closest('.mh');
   const mobile = matchMedia('(max-width: 700px)');
-  let lastW = 0;
+  const top = main.querySelector('.mh-top');
+  let lastW = 0, lastH = 0;
+  // 접힌 칸 높이 = (화면 높이 - 세 칸 시작 위치) / 3
+  // 제목 글꼴이 늦게 바뀌거나 제목 줄 높이가 달라져도 다시 계산해서 아래에 빈 공간이 남지 않게 한다
   function measure(force) {
-    if (!force && mobile.matches && innerWidth === lastW) return;  // 모바일 주소창 접힘에는 반응하지 않는다
-    lastW = innerWidth;
-    const top = rows.getBoundingClientRect().top + scrollY;
-    const vh = window.visualViewport ? Math.min(innerHeight, visualViewport.height) : innerHeight;
-    const h = Math.max(mobile.matches ? 120 : 150, (vh - top) / 3);   // 소수점까지 나눠 세 칸이 화면 아래 끝에 딱 맞게
-    main.style.setProperty('--row-h', h.toFixed(2) + 'px');
+    const w = innerWidth, h = innerHeight;
+    if (!force && mobile.matches && w === lastW) {
+      // 모바일 주소창이 접혀 화면이 커졌을 때만, 아무것도 펼치지 않은 첫 화면이면 다시 채운다
+      if (!(h > lastH && scrollY < 4 && !rows.classList.contains('has-open'))) return;
+    }
+    lastW = w; lastH = h;
+    const y = rows.getBoundingClientRect().top + scrollY;
+    const rh = Math.max(mobile.matches ? 120 : 150, (h - y) / 3);
+    main.style.setProperty('--row-h', rh.toFixed(2) + 'px');
   }
   addEventListener('resize', () => measure(false));
+  addEventListener('orientationchange', () => setTimeout(() => measure(true), 250));
+  addEventListener('pageshow', () => measure(true));
+  addEventListener('load', () => measure(true));
+  document.fonts?.ready.then(() => measure(true));
+  if (top && 'ResizeObserver' in window) {
+    let th = 0;
+    new ResizeObserver(([e]) => {
+      const nh = Math.round(e.contentRect.height);
+      if (nh !== th) { th = nh; measure(true); }
+    }).observe(top);
+  }
   mobile.addEventListener('change', () => measure(true));
   measure(true);
   panels.forEach(p => set(p, false));

@@ -3,7 +3,8 @@
 .mh{--mh-acc:var(--teal);--mh-ease:cubic-bezier(.22,.68,.18,1);
  display:flex;flex-direction:column;
  padding:0;box-sizing:border-box}
-.mh-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:22px clamp(16px,3vw,40px) 18px}
+.mh-top{position:relative;display:flex;align-items:baseline;justify-content:center;padding:22px clamp(16px,3vw,40px) 18px}
+.mh-top .mh-eb{position:absolute;right:clamp(16px,3vw,40px);bottom:22px}
 .mh-top h1{font-weight:300;font-size:clamp(38px,4.2vw,60px);letter-spacing:-.05em;line-height:1;margin:0;white-space:nowrap}
 .mh-eb,.mh-e,.mh-n{font-family:var(--lf-mono);text-transform:uppercase}
 .mh-top .mh-eb{font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
@@ -64,7 +65,7 @@
  .mh-p.is-open{height:max(calc(100vw / 1.25),calc(var(--row-h) + 120px))}
  .mh-top{padding:12px 16px 10px}
  .mh-top h1{font-size:clamp(32px,9.5vw,40px)}
- .mh-top .mh-eb{font-size:8.5px}
+ .mh-top .mh-eb{font-size:8.5px;bottom:13px}
  .mh-body{padding:0 16px}
  .mh-hd{gap:12px}
  .mh-n{font-size:11px}
