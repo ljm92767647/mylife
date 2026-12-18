@@ -16,9 +16,9 @@ export const fenceSegments=[
  {x:38,z:-2,axis:'z',length:72.5},{x:38,z:-2,axis:'x',length:68},{x:106,z:-2,axis:'z',length:72.5},{x:38,z:70.5,axis:'x',length:68}
 ];
 export function fencePieces(){return fenceSegments.flatMap(s=>{const start=s.axis==='x'?s.x:s.z,end=start+s.length;const cuts=gates.filter(g=>g.axis===s.axis&&Math.abs((s.axis==='x'?g.z:g.x)-(s.axis==='x'?s.z:s.x))<.001).sort((a,b)=>(s.axis==='x'?a.x:a.z)-(s.axis==='x'?b.x:b.z));let at=start,out=[];for(const g of cuts){const t=g.axis==='x'?g.x:g.z;if(t>at)out.push({...s,start:at,end:Math.min(t,end)});at=Math.max(at,t+g.width)}if(at<end)out.push({...s,start:at,end});return out.filter(p=>p.end>p.start)})}
-const outsideRows=[{x:39.5,z:25.5,count:14},{x:84,z:17,count:8},{x:39.5,z:64,count:14}];
+const outsideRows=[{x:39.5,z:25.5,count:14},{x:84,z:20,count:8},{x:39.5,z:64,count:14}];
 export const outdoorStalls=outsideRows.flatMap((row,j)=>Array.from({length:row.count},(_,i)=>({number:outsideRows.slice(0,j).reduce((n,r)=>n+r.count,0)+i+1,x:row.x+i*2.7,z:row.z,w:2.7,d:5.5})));
-export const outdoorAisles=[{x:39.5,z:31,w:38,d:6},{x:84,z:22.5,w:21.6,d:6},{x:77.5,z:22.5,w:6.5,d:48},{x:39.5,z:58,w:38,d:6}];
+export const outdoorAisles=[{x:39.5,z:31,w:38,d:6},{x:84,z:25.5,w:21.6,d:6},{x:77.5,z:25.5,w:6.5,d:45},{x:39.5,z:58,w:38,d:6}];
 // Keep the original numbering across the two openings.
 export const garageOutline=[[-5,-2],[38,-2],[38,39],[-5,39]];
 export const garageAisles=[{x:-5,z:-2,w:6,d:36},{x:1,z:3.5,w:33,d:6},{x:1,z:22.5,w:33,d:6},{x:28,z:9.5,w:6,d:13}];

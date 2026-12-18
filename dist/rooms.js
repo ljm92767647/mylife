@@ -1,4 +1,4 @@
-import {estateOutline,garageOutline,undergroundStalls} from './site-layout.js?v=retreat-29a';
+import {estateOutline,garageOutline,undergroundStalls} from './site-layout.js?v=retreat-29b';
 export const C={living:'#e1d8c8',play:'#c9dce3',music:'#ccd4e0',service:'#d6deda',sleep:'#e3d5bb',spa:'#c4dfd8',outdoor:'#b8ceae',hall:'#e6e7df'};
 const D=(side,at,width=1)=>({side,at,width});
 const r=(id,name,level,x,z,w,d,type,items,extra={})=>({id,name,level,x,z,w,d,type,color:C[type],items,...extra});
@@ -124,7 +124,7 @@ update('spa-out',{w:5.7,windows:[{side:'n',at:.3,width:5.1,height:2.5,sill:.15,s
 update('spa-service',{x:24.2,w:5.8,items:['온천 순환 설비 · 수건 수납','보일러실 연결']});
 rooms.push(r('boiler','보일러실','2F',24.2,3.2,2.8,3.2,'service',['온천 급탕 보일러','남쪽 복도 · 온천 설비실 연결'],{doors:[D('s',.85,1),D('n',.85,1)]}));
 // Court dimensions are playing lines plus two clear margins and a seat strip.
-update('futsal',{d:25,doors:[{...D('e',20,2),sliding:true}],items:['경기선 40 × 20 m','사방 2 m 여유 · 남쪽 관람석 1 m','10석 · 건물 44 × 25 m']});
+update('futsal',{d:25,doors:[{...D('e',17.5,2),sliding:true}],items:['경기선 40 × 20 m','사방 2 m 여유 · 남쪽 관람석 1 m','10석 · 건물 44 × 25 m']});
 update('sports-store',{x:71.5,z:47.8,w:3.4,d:3.6,doors:[D('w',1.25,1.15)],items:['접이식 탁구대 · 펼치면 2.74 × 1.525 m','냉장고 · 공 · 네트 · 장비 선반'],note:'화장실과 같은 12.24 m²입니다. 탁구대는 세워 보관하고 경기장으로 꺼내 사용합니다.'});
 update('sports-wc',{x:71.5,z:51.4,w:3.4,d:3.6,doors:[D('s',.35,1)],items:['독립 칸 2개 · 양변기 각 1개','공용 세면대 1개 · 연결홀 출입'],note:'두 칸은 각각 약 1.1 × 1.65 m입니다. 소규모 체육관용 개념 배치입니다.'});
 update('sports-entry',{w:3.4,doors:[{...D('s',.6,2.2),sliding:true}]});
@@ -157,7 +157,7 @@ update('passage-d',{d:5.65});
 update('tennis',{x:85,z:32.8});
 update('gym',{x:85});
 update('outdoor-parking',{z:64});
-update('outdoor-parking-e',{x:84,z:17});
+update('outdoor-parking-e',{x:84,z:20});
 export const houseEntrances=rooms.filter(r=>r.entrance);
 export const levelNames={SITE:'전체 부지',B1:'지하 1층','1F':'1층','2F':'2층'};
 export const bounds={SITE:{x:-12,z:-7,w:122,d:82.5},B1:{x:-13,z:-5,w:54,d:47},'1F':{x:-2,z:-3,w:40,d:28},'2F':{x:-2,z:-3,w:40,d:23}};
