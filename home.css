@@ -59,6 +59,8 @@
 @media(max-width:700px){
  .mh{padding:0}
  .mh{--row-h:max(120px,calc((100vh - 52px - 60px) / 3));--row-h:max(120px,calc((100svh - 52px - 60px) / 3));--open-h:max(calc(var(--row-h) * 2),70vh)}
+ /* 01·02: 모바일에서 펼쳤을 때 사진이 덜 확대되도록 칸 높이를 사진 비율에 가깝게 (03은 그대로) */
+ .mh-p.mh-wide.is-open{height:max(calc(100vw / 1.25),calc(var(--row-h) + 120px))}
  .mh-top{padding:12px 16px 10px}
  .mh-top h1{font-size:clamp(32px,9.5vw,40px)}
  .mh-top .mh-eb{font-size:8.5px}
