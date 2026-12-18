@@ -100,4 +100,29 @@
  .mh-h{font-size:clamp(19px,1.6vw,25px)}
  .mh-d{max-width:min(460px,100%);padding-left:calc(14px + 2ch)}
 }
+/* 마무리: 액자 테두리 + 큰 숫자 (웹·모바일 공통) */
+.mh{--fr:14px;--fpad:clamp(18px,1.6vw,24px)}
+.mh-top .mh-eb{display:none}
+.mh-top h1::before,.mh-top h1::after{content:'';display:inline-block;width:clamp(40px,8vw,120px);height:1px;background:currentColor;opacity:.25;vertical-align:middle;margin:0 clamp(14px,2vw,28px)}
+.mh-p::after{content:'';position:absolute;inset:var(--fr);z-index:2;border:1px solid rgba(255,255,255,.38);pointer-events:none}
+.mh-mark{position:absolute;z-index:2;left:calc(var(--fr) + var(--fpad));top:calc(var(--fr) + var(--fpad) - 6px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.mh-big{font-weight:200;font-size:clamp(64px,6.4vw,110px);line-height:.9;letter-spacing:-.06em;color:rgba(255,255,255,.5)}
+.mh-loc{font-family:var(--lf-mono);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.85);padding-left:4px}
+.mh-n{display:none}
+.mh-hd,.mh-p.is-open .mh-hd{grid-template-columns:1fr}
+.mh-t::before{content:'';display:block;width:26px;height:1px;background:rgba(255,255,255,.7);margin-bottom:12px}
+.mh-ic{position:absolute;top:calc(var(--fr) + 12px);right:calc(var(--fr) + 12px);background:rgba(8,12,13,.3);backdrop-filter:blur(6px)}
+.mh-body,.mh-p.is-open .mh-body{padding:0 calc(var(--fr) + var(--fpad))}
+.mh-sp2,.mh-p.is-open .mh-sp2{flex:0 0 auto;min-height:calc(var(--fr) + var(--fpad))}
+.mh-d{padding-left:0}
+@media(min-width:701px){.mh-body{padding:0 calc(var(--fr) + var(--fpad))}.mh-ic{top:calc(var(--fr) + 12px);right:calc(var(--fr) + 12px)}}
+@media(max-width:700px){
+ .mh{--fr:9px;--fpad:14px}
+ .mh-top h1::before,.mh-top h1::after{width:34px;margin:0 12px}
+ .mh-big{font-size:46px}
+ .mh-loc{font-size:8px;gap:6px}
+ .mh-mark{gap:6px}
+ .mh-t::before{margin-bottom:8px;width:22px}
+ .mh-ic{top:calc(var(--fr) + 9px);right:calc(var(--fr) + 9px)}
+}
 @media(prefers-reduced-motion:reduce){.mh *,.mh-p{transition:none!important}}
