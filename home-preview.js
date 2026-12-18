@@ -13,15 +13,32 @@
     rows.classList.toggle('has-open', panels.some(x => x.classList.contains('is-open')));
   }
 
+  // 칸이 펼쳐지는 애니메이션이 끝난 뒤, 실제로 보이는 화면 높이 기준으로 칸 아래 끝까지 내려 준다
+  function reveal(p) {
+    if (!p.classList.contains('is-open')) return;
+    const vh = window.visualViewport ? Math.min(innerHeight, visualViewport.height) : innerHeight;
+    const r = p.getBoundingClientRect();
+    const gap = 8;
+    if (r.top < 0) { scrollTo({ top: scrollY + r.top, behavior: 'smooth' }); return; }
+    if (r.bottom > vh - gap) {
+      const by = Math.min(r.bottom - vh + gap, r.top);   // 칸 위쪽이 화면 밖으로 나가지 않는 선에서
+      scrollTo({ top: scrollY + by, behavior: 'smooth' });
+    }
+  }
+  function revealWhenDone(p) {
+    let done = false;
+    const go = () => { if (done) return; done = true; p.removeEventListener('transitionend', onEnd); requestAnimationFrame(() => reveal(p)); };
+    const onEnd = e => { if (e.target === p && (e.propertyName === 'height' || e.propertyName === 'flex-grow')) go(); };
+    p.addEventListener('transitionend', onEnd);
+    setTimeout(go, 1000);   // 애니메이션을 끈 기기 등에서 transitionend가 오지 않을 때
+  }
+
   panels.forEach(p => {
     p.querySelector('.mh-hd').addEventListener('click', () => {
       const on = !p.classList.contains('is-open');
       set(p, on);
-      // 펼친 칸이 화면 아래로 밀려나면 보이도록 살짝 스크롤
-      if (on) setTimeout(() => {
-        const r = p.getBoundingClientRect();
-        if (r.bottom > innerHeight + 2 || r.top < 0) p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 780);
+      // 펼친 칸이 다 커진 뒤, 칸의 맨 아래(03은 도면과 3D 공간 보기 버튼까지)가 보이도록 스크롤
+      if (on) revealWhenDone(p);
     });
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') panels.forEach(p => set(p, false)); });
