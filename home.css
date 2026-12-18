@@ -1,6 +1,6 @@
 /* 01 My Homes — 제목 한 줄 + 접히는 가로 세 칸 (index.html 전용. 02/03 페이지는 이 파일을 불러오지 않는다) */
 .mh{--mh-acc:var(--teal);--mh-ease:cubic-bezier(.22,.68,.18,1);
- display:flex;flex-direction:column;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);
+ display:flex;flex-direction:column;
  padding:0;box-sizing:border-box}
 .mh-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:22px clamp(16px,3vw,40px) 18px}
 .mh-top h1{font-weight:300;font-size:clamp(38px,4.2vw,60px);letter-spacing:-.05em;line-height:1;margin:0;white-space:nowrap}
@@ -8,7 +8,7 @@
 .mh-top .mh-eb{font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
 
 .mh-rows{display:flex;flex-direction:column;gap:0}
-.mh{--row-h:max(150px,calc((100vh - 56px - 100px) / 3));--open-h:max(calc(var(--row-h) * 2.2),min(760px,80vh))}
+.mh{--row-h:max(150px,calc((100vh - 56px - 100px) / 3));--row-h:max(150px,calc((100svh - 56px - 100px) / 3));--open-h:max(calc(var(--row-h) * 2.2),min(760px,80vh))}
 .mh-p{position:relative;flex:none;height:var(--row-h);overflow:hidden;border-radius:0;background:#0f1416;color:#fff;
  transition:height .75s var(--mh-ease)}
 /* 접힌 칸은 처음 두께 그대로, 펼친 칸만 커지고 페이지가 아래로 길어진다 */
@@ -57,8 +57,8 @@
 .mh-p:first-child{border-top:0}
 
 @media(max-width:700px){
- .mh{min-height:calc(100vh - 52px);min-height:calc(100dvh - 52px);padding:0}
- .mh{--row-h:max(120px,calc((100vh - 52px - 60px) / 3));--open-h:max(calc(var(--row-h) * 2),70vh)}
+ .mh{padding:0}
+ .mh{--row-h:max(120px,calc((100vh - 52px - 60px) / 3));--row-h:max(120px,calc((100svh - 52px - 60px) / 3));--open-h:max(calc(var(--row-h) * 2),70vh)}
  .mh-top{padding:12px 16px 10px}
  .mh-top h1{font-size:clamp(32px,9.5vw,40px)}
  .mh-top .mh-eb{font-size:8.5px}

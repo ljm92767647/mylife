@@ -33,8 +33,9 @@
     if (!force && mobile.matches && innerWidth === lastW) return;  // 모바일 주소창 접힘에는 반응하지 않는다
     lastW = innerWidth;
     const top = rows.getBoundingClientRect().top + scrollY;
-    const h = Math.max(mobile.matches ? 120 : 150, Math.floor((innerHeight - top) / 3));
-    main.style.setProperty('--row-h', h + 'px');
+    const vh = window.visualViewport ? Math.min(innerHeight, visualViewport.height) : innerHeight;
+    const h = Math.max(mobile.matches ? 120 : 150, (vh - top) / 3);   // 소수점까지 나눠 세 칸이 화면 아래 끝에 딱 맞게
+    main.style.setProperty('--row-h', h.toFixed(2) + 'px');
   }
   addEventListener('resize', () => measure(false));
   mobile.addEventListener('change', () => measure(true));
