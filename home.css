@@ -1,20 +1,29 @@
 /* 01 My Homes — 제목 한 줄 + 접히는 가로 세 칸 (index.html 전용. 02/03 페이지는 이 파일을 불러오지 않는다) */
 .mh{--mh-acc:var(--teal);--mh-ease:cubic-bezier(.22,.68,.18,1);
- display:flex;flex-direction:column;height:calc(100vh - 56px);height:calc(100dvh - 56px);min-height:520px;
+ display:flex;flex-direction:column;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);
  padding:0;box-sizing:border-box}
 .mh-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:22px clamp(16px,3vw,40px) 18px}
 .mh-top h1{font-weight:300;font-size:clamp(38px,4.2vw,60px);letter-spacing:-.05em;line-height:1;margin:0;white-space:nowrap}
 .mh-eb,.mh-e,.mh-n{font-family:var(--lf-mono);text-transform:uppercase}
 .mh-top .mh-eb{font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
 
-.mh-rows{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
+.mh-rows{flex:1 1 auto;display:flex;flex-direction:column;gap:0;min-height:384px}
 .mh-p{position:relative;flex:1 1 0;min-height:64px;overflow:hidden;border-radius:0;background:#0f1416;color:#fff;
  transition:flex-grow .75s var(--mh-ease)}
 .mh-rows.has-open .mh-p{flex-grow:1}
 .mh-rows.has-open .mh-p.is-open{flex-grow:5.4}
+/* 펼친 칸은 충분한 높이를 갖고, 여러 칸을 펼치면 페이지가 아래로 길어진다 */
+.mh-p.is-open{min-height:min(620px,72vh)}
 .mh-p img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
 .mh-cover{inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fx) var(--fy);
- transition:opacity .6s ease,transform 1.2s var(--mh-ease)}
+ filter:grayscale(1) contrast(1.06) brightness(.94);
+ transition:filter .7s ease,transform 1.2s var(--mh-ease),object-position .75s var(--mh-ease)}
+@media(min-width:701px){.mh-cover{object-position:var(--fx) var(--fyw,var(--fy))}}
+/* 접혀 있을 때 색 필터(서울 자주 · 부산 파랑 · 외곽 연두), 펼치면 빠진다 */
+.mh-tint{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--tint);mix-blend-mode:color;opacity:.82;transition:opacity .7s ease}
+.mh-tint::after{content:'';position:absolute;inset:0;background:var(--tint);mix-blend-mode:multiply;opacity:.18}
+.mh-p.is-open .mh-cover{filter:none}
+.mh-p.is-open .mh-tint{opacity:0}
 .mh-p:hover .mh-cover{transform:scale(1.025)}
 .mh-p::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
  background:linear-gradient(90deg,rgba(8,12,13,.62) 0%,rgba(8,12,13,.28) 38%,rgba(8,12,13,0) 70%);transition:opacity .6s}
@@ -53,7 +62,9 @@
 .mh-p:first-child{border-top:0}
 
 @media(max-width:700px){
- .mh{height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:440px;padding:0}
+ .mh{min-height:calc(100vh - 52px);min-height:calc(100dvh - 52px);padding:0}
+ .mh-p.is-open{min-height:62vh;min-height:62svh}
+ .mh-rows{min-height:330px}
  .mh-top{padding:12px 16px 10px}
  .mh-top h1{font-size:clamp(32px,9.5vw,40px)}
  .mh-top .mh-eb{font-size:8.5px}
@@ -74,5 +85,4 @@
  .mh-btn{margin-top:12px;font-size:12px;padding:10px 14px}
  .mh-p.is-open .mh-sp2{min-height:16px}
 }
-@media(max-height:520px) and (min-width:701px){.mh{height:auto}.mh-rows{min-height:460px}}
 @media(prefers-reduced-motion:reduce){.mh *,.mh-p{transition:none!important}}
