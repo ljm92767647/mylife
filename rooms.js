@@ -1,4 +1,4 @@
-import {estateOutline,garageOutline,undergroundStalls} from './site-layout.js?v=retreat-27a';
+import {estateOutline,garageOutline,undergroundStalls} from './site-layout.js?v=retreat-27b';
 export const C={living:'#e1d8c8',play:'#c9dce3',music:'#ccd4e0',service:'#d6deda',sleep:'#e3d5bb',spa:'#c4dfd8',outdoor:'#b8ceae',hall:'#e6e7df'};
 const D=(side,at,width=1)=>({side,at,width});
 const r=(id,name,level,x,z,w,d,type,items,extra={})=>({id,name,level,x,z,w,d,type,color:C[type],items,...extra});

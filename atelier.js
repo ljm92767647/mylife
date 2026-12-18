@@ -273,6 +273,15 @@ export function atelier(){
       for(const b of [.07,.41])part(dx,z+b,sz,.12,sz,row?'#263b41':'#586e76',y+.067,'soft');
      }
     }
+   }else if(k==='bench'&&id==='gym'){
+    for(const dx of [.13,w-.24]){
+     part(x+dx,z,.11,d,.07,dark,.08);
+     part(x+dx,z+d/2-.06,.11,.12,.26,'#aab7bf',.13);
+    }
+    part(x+.1,z+d/2-.05,w-.2,.1,.11,'#b8bac2',.28);
+    part(x,z+.07,w-.36,d-.14,.105,c,.36,'soft');
+    part(x+w-.34,z+.07,.34,d-.14,.105,'#263248',.36,'soft');
+    part(x+w-.08,z+.1,.03,d-.2,.012,'#cda561',.465);
    }else if(k==='barbell'){
     part(x,z,.05,d,.05,'#8b9d9f',h);
     for(const dz of [.12,d-.26])part(x-.17,z+dz,.39,.14,.39,dark,h-.17,'soft');
