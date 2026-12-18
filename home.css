@@ -110,7 +110,7 @@
 @media(max-width:700px){
  .mh{--fr:9px;--fpad:14px}
  .mh-top h1::before,.mh-top h1::after{width:34px;margin:0 12px}
- .mh-big{font-size:46px}
+ .mh-big{font-size:30px;letter-spacing:-.04em}
  .mh-loc{font-size:8px;gap:6px}
  .mh-mark{gap:6px}
  .mh-t::before{margin-bottom:8px;width:22px}
