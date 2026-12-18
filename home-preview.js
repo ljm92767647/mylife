@@ -62,33 +62,46 @@
     timer = setTimeout(() => go(index + 1, 1, 'auto'), DELAY);
   }
 
+  // 진행 중인 전환을 모두 지우고 현재 사진만 또렷하게 남긴다
+  function settle() {
+    slides.forEach(s => s.getAnimations().forEach(x => x.cancel()));
+    busy = null;
+    show(index);
+  }
+
   // kind: 'auto' = 기존 모바일과 같은 흐림 전환 / 'swipe' = 민 방향으로 빠르게 / 'pick' = 선택 즉시
+  let token = 0;
   async function go(target, dir = 1, kind = 'pick', from = 0) {
     const next = (target % N + N) % N;
     if (next === index && kind !== 'swipe') { schedule(); return; }
-    if (busy) busy.forEach(a => a.finish());
+    const my = ++token;
     clearTimeout(timer);
-    const cur = slides[index], inc = slides[next];
-    mark(next);
-    if (reducedMotion.matches) { index = next; show(index); schedule(); return; }
+    settle();
+    const prev = index;
+    index = next;
+    mark(index);
+    if (reducedMotion.matches) { show(index); schedule(); return; }
 
     const slow = kind === 'auto';
     const shift = kind === 'swipe' ? 90 : 0;
+    const cur = slides[prev], inc = slides[index];
+    // 사라지는 동안은 이전 사진을 보여 준다
+    slides.forEach((s, k) => { s.hidden = k !== prev; });
     const outA = cur.animate([
       { opacity: 1, filter: 'blur(0px)', transform: `translateX(${from}px)` },
-      { opacity: .08, filter: 'blur(8px)', transform: `translateX(${-dir * shift + from * (shift ? 0 : 1)}px)` }
+      { opacity: .08, filter: 'blur(8px)', transform: `translateX(${shift ? -dir * shift : from}px)` }
     ], { duration: slow ? 580 : 380, easing: 'ease-in-out', fill: 'forwards' });
     busy = [outA];
     try { await outA.finished; } catch { return; }
-    if (busy?.[0] !== outA) return;
-    index = next;
+    if (my !== token) return;
+    outA.cancel();                       // 남아 있으면 다음 바퀴에 검은 화면이 된다
     show(index);
     const inA = inc.animate([
-      { opacity: .08, filter: 'blur(8px)', transform: `translateX(${dir * (shift ? 60 : 0)}px)` },
+      { opacity: .08, filter: 'blur(8px)', transform: `translateX(${shift ? dir * 60 : 0}px)` },
       { opacity: 1, filter: 'blur(0px)', transform: 'translateX(0px)' }
     ], { duration: slow ? 1420 : 760, easing: kind === 'swipe' ? 'cubic-bezier(.2,.7,.2,1)' : 'ease-in-out' });
     busy = [inA];
-    inA.finished.catch(() => {}).finally(() => { if (busy?.[0] === inA) busy = null; });
+    inA.finished.then(() => { if (my === token) { inA.cancel(); busy = null; } }, () => {});
     schedule();
   }
 
@@ -113,7 +126,7 @@
       if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
       if (Math.abs(my) > Math.abs(mx)) { drag = null; return; }   // 세로 스크롤은 그대로 둔다
       drag = 'x'; held = true; clearTimeout(timer); progress?.cancel();
-      if (busy) busy.forEach(a => a.finish());
+      token++; settle();
       try { stage.setPointerCapture(e.pointerId); } catch {}
     }
     dx = mx;
@@ -152,5 +165,21 @@
   reducedMotion.addEventListener('change', schedule);
   document.addEventListener('visibilitychange', schedule);
 
-  mark(0); show(0); schedule();
+  // 모바일: 첫 화면 안에 사진과 점 세 개까지 들어오도록 사진 높이를 맞춘다
+  const dotsEl = root.querySelector('.mh-dots');
+  let lastW = 0;
+  function fit() {
+    if (!mobile.matches) { stage.style.removeProperty('height'); lastW = 0; return; }
+    if (innerWidth === lastW) return;   // 스크롤 중 주소창이 접힐 때는 다시 맞추지 않는다
+    lastW = innerWidth;
+    stage.style.removeProperty('height');
+    const top = stage.getBoundingClientRect().top + scrollY;
+    const room = innerHeight - top - (dotsEl?.offsetHeight || 26) - 6;
+    const ideal = stage.offsetWidth * 1.25;             // 4:5
+    stage.style.height = Math.round(Math.max(260, Math.min(ideal, room))) + 'px';
+  }
+  addEventListener('resize', fit);
+  mobile.addEventListener('change', fit);
+
+  mark(0); show(0); fit(); schedule();
 })();
