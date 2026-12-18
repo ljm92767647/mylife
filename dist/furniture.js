@@ -1,4 +1,4 @@
-import {stalls} from './rooms.js?v=retreat-28c';
+import {stalls} from './rooms.js?v=retreat-29a';
 // All bounding sizes and positions are metres, shared without rescaling by SVG and 3D.
 export function furnishings(r){
  const a=[];
@@ -6,7 +6,7 @@ export function furnishings(r){
  const chair=(x,z,face='n',name='의자')=>F(name,x,z,.45,.47,.77,'#728a83','chair',{face});
  const sofa=(x,z,face='s',name='4인 소파')=>F(name,x,z,face==='w'||face==='e'?.95:3,face==='w'||face==='e'?3:.95,.85,'#99aaa0','sofa',{face});
  const TV=(x,z,w=1.67,face='s',name='TV')=>F(name,x,z,face==='e'||face==='w'?.101:w,face==='e'||face==='w'?w:.101,1.9,'#213b47','screen',{face,screenHeight:w*9/16});
- const shelf=(x,z,w=1.2,d=.35)=>F('수납 선반',x,z,w,d,2,'#ad987b','shelf');
+ const shelf=(x,z,w=1.2,d=.35)=>F('수납 선반',x,z,w,d,2,'#ad987b','shelf',{face:r.id==='store-b'?'w':'s'});
  const toilet=(x,z)=>{F('변기',x,z,.4,.7,.75,'#f0f3ee','toilet');F('세면대',x+.85,z,.6,.5,.85,'#e0e9e2','sink')};
  const table=(x,z,w,d,name='8인 식탁')=>{F(name,x,z,w,d,.74,'#b99a73','table');for(let i=0;i<3;i++){chair(x+.1+i*(w-.65)/2,z-.65,'s');chair(x+.1+i*(w-.65)/2,z+d+.15,'n')}chair(x-.65,z+d/2-.235,'e');chair(x+w+.2,z+d/2-.235,'w')};
  const PC=(x,z,i)=>{F('PC '+i+' · UTESPELARE 책상',x,z,1.6,.8,.75,'#af987b','table');F('PC '+i+' · 27인치 모니터',x+.49,z+.15,.615,.18,1.22,'#263e4b','screen',{screenHeight:.36,face:'s'});F('키보드',x+.55,z+.53,.45,.15,.78,'#35474b');chair(x+.575,z+1.02,'n','PC '+i+' 의자')};
@@ -15,12 +15,12 @@ export function furnishings(r){
  // Front openings are measured along the shower's glass panel.
  const shower=(x,z,w,d,front,at)=>F('샤워 부스 · 미닫이문',x,z,w,d,2.08,'#9ac4c7','shower',{front,at,opening:.72});
  const basin=(x,z,side=false)=>F('세면대',x,z,side?.49:.65,side?.61:.51,.86,'#e3ece7','sink',{side});
- const wc=(x,z,face='s')=>F('양변기',x,z,face==='w'?.7:.41,face==='w'?.41:.7,.78,'#f6f6f2','toilet',{face,reverse:face==='n'});
+ const wc=(x,z,face='s')=>F('양변기',x,z,'we'.includes(face)?.7:.41,'we'.includes(face)?.41:.7,.78,'#f6f6f2','toilet',{face,reverse:face==='n'});
  if(r.id==='master'){
   F('독립 샤워 부스',.12,.13,.89,1.55,2.08,'#99c4c6','shower',{sideEntry:true});
-  basin(2.19,.12);wc(1.12,1.56,'n');
+  basin(2.19,.12);wc(1.42,.12);
  }else if(r.ensuite){
-  shower(.11,.11,.94,2.16,'e',.36);basin(1.56,.11);wc(1.59,1.44,'w');
+  shower(.11,.11,1.08,1.21,'e',.08);basin(1.56,.11);wc(.11,1.61,'e');
  }
  if(r.type==='sleep'){
   if(['guest-c','guest-d'].includes(r.id)){
@@ -31,8 +31,8 @@ export function furnishings(r){
    F('더블 침대',1.38,r.d-1.75,2,1.5,.6,'#eee4ce','bed',{head:'e'});
    TV(.09,r.d-1.95,1.22,'e','서쪽 벽 TV');
   }else if(r.id==='master'){
-   F('킹 침대',3.4,3.3,2,1.8,.6,'#efe3cd','bed',{head:'w'});
-   F('벽붙임 옷장',.1,6.22,3.76,.68,2.15,'#b7a384','box',{face:'n'});
+   F('킹 침대',4.23,2.87,2,1.8,.6,'#efe3cd','bed',{head:'w'});
+   F('벽붙임 옷장',.1,r.d-.78,3.76,.68,2.15,'#b7a384','box',{face:'n'});
    F('스타일러',.1,3.22,.6,.65,1.85,'#bac7c1');
    F('ㄱ자 책상 · 북쪽',4.12,.14,1.83,.63,.75,'#b49d7d','table');
    F('ㄱ자 책상 · 옆면',5.32,.77,.63,1.25,.75,'#b49d7d','table');
@@ -42,14 +42,14 @@ export function furnishings(r){
    F('퀸 침대',5.4,r.d-2.12,1.6,2,.6,'#eee4ce','bed',{head:'s'});
    F('벽붙임 행거',2.6,.09,1.5,.5,1.75,'#81938b','rack');
    F('벽붙임 옷장',4.3,.09,1.8,.6,2.1,'#b7a384');
-   F('벽붙임 이불장',.09,r.d-1.5,.6,1.3,2,'#b6a286','shelf');
+   F('벽붙임 이불장',.09,r.d-1.5,.6,1.3,2,'#b6a286','shelf',{face:'e'});
    TV(.09,3.42,1.22,'e','서쪽 벽 TV');
    for(let i=0;i<5;i++)F('바닥 침구 '+(i+1),1.25+i*.75,3.49,.75,2,.06,'#f0eadb','floorbed');
   }
  }
  switch(r.id){
- case 'entry-side':F('현관 벽붙임 신발장',.2,.0,1.2,.35,1.1,'#b39c7c','shoecabinet');F('현관 실내화 거치대',1.55,.0,.6,.3,.8,'#78968c','slipperrack');break;
- case 'entry-terrace':F('테라스 입구 벽붙임 신발장',2.99,1.67,.8,.28,.9,'#b39c7c','shoecabinet');F('테라스 입구 실내화 거치대',3.81,1.65,.51,.3,.8,'#78968c','slipperrack');break;
+ case 'entry-side':F('현관 벽붙임 신발장',.12,.08,1,.31,1.1,'#b39c7c','shoecabinet');F('현관 실내화 거치대',1.18,.08,.58,.29,.8,'#78968c','slipperrack');break;
+ case 'entry-terrace':F('테라스 입구 벽붙임 신발장',3.02,1.64,.75,.28,.9,'#b39c7c','shoecabinet',{face:'n'});F('테라스 입구 실내화 거치대',3.81,1.62,.49,.3,.8,'#78968c','slipperrack');break;
  case 'parking':
   [0,3,6,12,18,25,33,40].forEach((i,k)=>{const s=stalls.find(t=>t.number===i+1);F('P'+s.number+' · SUV 5.06 × 1.98 m',s.x-r.x+.36,s.z-r.z+(s.ev?.40:.22),1.98,5.06,1.8,['#eef0e9','#527585','#293e48'][k%3],'car')});
   for(let i=0;i<8;i++)F('EV '+(i+1)+' 충전기',stalls[i].x-r.x+1.1,-1.9-r.z,.45,.18,1.3,'#3a9b82','charger');break;
@@ -89,13 +89,13 @@ export function furnishings(r){
   F('Brunswick 9 ft 포켓볼',1.61,2.94,1.64465,2.911475,.81915,'#327b70','pooltable');
   F('4구 당구대',6.48,2.85,1.7,3.10,.8,'#427b9c','carom');
   for(const x of [.65,6.15]){sofa(x,.13,'s');sofa(x,7.72,'n')}break;
- case 'laundry':F('세탁기',.2,.2,.6,.65,.85,'#e2e9e2','washer');F('건조기',1.1,.2,.6,.65,.85,'#dce5df','washer');break;
+ case 'laundry':F('세탁기',.2,.2,.6,.65,.85,'#e2e9e2','washer',{face:'s'});F('건조기',1.1,.2,.6,.65,.85,'#dce5df','washer',{face:'s'});break;
  case 'linen-1':case 'store-1':shelf(.2,.2,1.6,.5);break;
  case 'wc-1b':shower(.11,2.16,2.28,1.13,'n',.22);basin(1.89,1.22,true);wc(1.68,.35,'w');break;
  case 'wc-1':shower(.11,.11,1.88,1.02,'s',.19);basin(1.49,1.32,true);wc(1.28,2.33,'w');break;
  case 'wc-2':shower(.11,.11,2.78,1.14,'s',.28);basin(2.39,1.42,true);wc(2.18,2.44,'w');break;
  case 'wc-dress':toilet(.3,.4);break;
- case 'dressing':F('벽면 락커',.08,.2,.5,2.7,1.9,'#b7a786','shelf');F('탈의 벤치',.93,3.43,2.17,.45,.45,'#a99373','table');break;
+ case 'dressing':F('벽면 락커',.08,.2,.5,2.7,1.9,'#b7a786','shelf',{face:'e'});F('탈의 벤치',.93,3.43,2.17,.45,.45,'#a99373','table');break;
  case 'shower':for(let i=0;i<5;i++)F('샤워 부스 '+(i+1),.1+i*.975,.2,.9,1.2,2.1,'#95b6b3','shower');break;
  case 'spa-in':case 'spa-out':{
   const inside=r.id==='spa-in';
