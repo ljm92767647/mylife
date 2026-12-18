@@ -1,4 +1,5 @@
-/* 01 My Homes — 제목 한 줄 + 접히는 가로 세 칸 (index.html 전용. 02/03 페이지는 이 파일을 불러오지 않는다) */
+/* 01 My Homes — 제목 한 줄 + 접히는 세 칸 (웹: 세로로 세운 세 칸이 옆으로 펼쳐짐 / 모바일: 가로 세 칸이 아래로 펼쳐짐)
+   index.html 전용. 02/03 페이지는 이 파일을 불러오지 않는다 */
 .mh{--mh-acc:var(--teal);--mh-ease:cubic-bezier(.22,.68,.18,1);
  display:flex;flex-direction:column;
  padding:0;box-sizing:border-box}
@@ -59,8 +60,8 @@
 @media(max-width:700px){
  .mh{padding:0}
  .mh{--row-h:max(120px,calc((100vh - 52px - 60px) / 3));--row-h:max(120px,calc((100svh - 52px - 60px) / 3));--open-h:max(calc(var(--row-h) * 2),70vh)}
- /* 01·02: 모바일에서 펼쳤을 때 사진이 덜 확대되도록 칸 높이를 사진 비율에 가깝게 (03은 그대로) */
- .mh-p.mh-wide.is-open{height:max(calc(100vw / 1.25),calc(var(--row-h) + 120px))}
+ /* 펼쳤을 때 사진이 덜 확대되도록 칸 높이를 사진 비율에 가깝게 (세 칸 모두 같은 확대 정도) */
+ .mh-p.is-open{height:max(calc(100vw / 1.25),calc(var(--row-h) + 120px))}
  .mh-top{padding:12px 16px 10px}
  .mh-top h1{font-size:clamp(32px,9.5vw,40px)}
  .mh-top .mh-eb{font-size:8.5px}
@@ -70,7 +71,9 @@
  .mh-h{font-size:17px;margin-top:3px}
  .mh-ic{width:30px;height:30px}
  .mh-ic::before,.mh-ic::after{width:10px}
- .mh-p::before{background:linear-gradient(90deg,rgba(8,12,13,.6) 0%,rgba(8,12,13,.22) 55%,rgba(8,12,13,.05) 100%)}
+ /* 접힌 칸도 글은 왼쪽 아래 */
+ .mh-sp2{flex:0 0 auto;min-height:14px}
+ .mh-p::before{background:linear-gradient(180deg,rgba(8,12,13,0) 30%,rgba(8,12,13,.3) 60%,rgba(8,12,13,.7) 100%)}
  .mh-p.is-open::before{background:linear-gradient(180deg,rgba(8,12,13,0) 35%,rgba(8,12,13,.45) 62%,rgba(8,12,13,.78) 100%)}
  .mh-p.is-open .mh-hd{width:100%;max-width:none}
  .mh-d{max-width:none;padding-left:calc(12px + 2ch)}
@@ -78,5 +81,22 @@
  .mh-pill{margin-top:10px;font-size:11px;line-height:26px}
  .mh-btn{margin-top:12px;font-size:12px;padding:10px 14px}
  .mh-p.is-open .mh-sp2{min-height:16px}
+}
+/* 웹: 세로로 세운 세 칸을 나란히. 누른 칸이 옆으로 넓어지고, 글은 늘 왼쪽 아래 */
+@media(min-width:701px){
+ .mh{height:calc(100vh - 56px);height:calc(100dvh - 56px);min-height:560px}
+ .mh-rows{flex:1 1 auto;min-height:0;flex-direction:row}
+ .mh-p,.mh-p.is-open{height:auto;flex:1 1 0;min-width:0;border-top:0;border-left:1px solid rgba(255,255,255,.2);transition:flex-grow .8s var(--mh-ease)}
+ .mh-p:first-child{border-left:0}
+ .mh-p.is-open{flex-grow:3.2}
+ .mh-cover,.mh-p.is-open .mh-cover{object-position:var(--fxw,var(--fx)) 50%}
+ .mh-p::before{background:linear-gradient(180deg,rgba(8,12,13,.22) 0%,rgba(8,12,13,0) 18%,rgba(8,12,13,0) 48%,rgba(8,12,13,.72) 100%)}
+ .mh-p.is-open::before{background:linear-gradient(180deg,rgba(8,12,13,.22) 0%,rgba(8,12,13,0) 18%,rgba(8,12,13,0) 45%,rgba(8,12,13,.78) 100%),linear-gradient(90deg,rgba(8,12,13,.3) 0%,rgba(8,12,13,0) 50%)}
+ .mh-body{padding:0 clamp(20px,1.9vw,28px)}
+ .mh-sp2,.mh-p.is-open .mh-sp2{flex:0 0 auto;min-height:clamp(22px,2.4vw,32px)}
+ .mh-hd,.mh-p.is-open .mh-hd{grid-template-columns:auto 1fr;gap:14px;width:100%;max-width:min(560px,100%)}
+ .mh-ic{position:absolute;top:22px;right:22px;background:rgba(8,12,13,.3);backdrop-filter:blur(6px)}
+ .mh-h{font-size:clamp(19px,1.6vw,25px)}
+ .mh-d{max-width:min(460px,100%);padding-left:calc(14px + 2ch)}
 }
 @media(prefers-reduced-motion:reduce){.mh *,.mh-p{transition:none!important}}
