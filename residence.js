@@ -1,6 +1,6 @@
-import {parcels,ramp,gardenPath,gates,fencePieces,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-28c';
-import {rooms,houseEntrances,levelNames,requirements,C,bounds,footprint,stalls} from './rooms.js?v=retreat-28c';
-import {furnishings} from './furniture.js?v=retreat-28c';
+import {parcels,ramp,gardenPath,gates,fencePieces,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-29a';
+import {rooms,houseEntrances,levelNames,requirements,C,bounds,footprint,stalls} from './rooms.js?v=retreat-29a';
+import {furnishings} from './furniture.js?v=retreat-29a';
 const $=s=>document.querySelector(s); let level='SITE',view='3d',selected='pool',showLabels=true,zoom=1,planCenter=null,model=null,panGesture=null,suppressClickUntil=0;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const current=()=>rooms.filter(r=>r.level===level);
@@ -12,6 +12,13 @@ function furnitureSVG(r){return furnishings(r).map(f=>{
  const {x,z,w,d,kind,face}=f;
  const stripe=(x,z,w,d,c='#344f52')=>sRect(x,z,w,d,c,'rx=".025"');
  const disk=(x,z,r,c)=>`<circle cx="${x}" cy="${z}" r="${r}" fill="${c}"/>`;
+ if(kind==='shelf'){
+  const vertical=face==='e'||face==='w',len=vertical?d:w;
+  const edge=vertical?x+(face==='e'?w-.08:0):z+d-.08;
+  for(let i=.07;i+.18<len;i+=.21)p+=vertical?stripe(edge,z+i,.08,.18,'#486762'):stripe(x+i,edge,.18,.08,'#486762');
+ }
+ if(kind==='washer')p+=stripe(x+.08,z+d-.08,w-.16,.08)+disk(x+w/2,z+d-.09,.074,'#91b3bc');
+ if(kind==='shoecabinet')p+=stripe(x,z+(face==='n'?0:d-.045),w,.045);
  if(kind==='tatami'){
   for(let i=0;i<8;i++)for(let j=0;j<6;j++)p+=stripe(x+i+.025,z+j+.025,.95,.95,i*j&&i<7&&j<5?'#b3d1d1':'#426982');
   if(showLabels)p+=`<text x="${x+4}" y="${z+3}" text-anchor="middle" font-size=".52" fill="#193f4c">주짓수 8 × 6 m</text>`;
@@ -37,6 +44,7 @@ function furnitureSVG(r){return furnishings(r).map(f=>{
  if(kind==='bench'&&face==='e')p+=`<path d="M${x+w-.6} ${z+.12}l.25 .2-.25 .2" fill="none" stroke="white" stroke-width=".08"/>`;
  if(kind==='racing')p+=stripe(x+.08,z+.06,w-.16,.22)+disk(x+w/2,z+.97,.16,'#173439');
  if(kind==='toilet')p=stripe(x,z+(f.reverse?d-.17:0),w,.17,'#faf9ee')+disk(x+w/2,z+(f.reverse?.25:d-.25),.19,'#f8ffff')+disk(x+w/2,z+(f.reverse?.25:d-.25),.115,'#8db5b9');
+ if(kind==='toilet'&&face==='e')p=stripe(x,z,.17,d,'#fcfaf4')+disk(x+w-.24,z+d/2,.2,'#fff')+disk(x+w-.24,z+d/2,.12,'#99babc');
  if(kind==='toilet'&&face==='w')p=stripe(x+w-.17,z,.17,d,'#fcfaf4')+disk(x+.24,z+d/2,.2,'#fff')+disk(x+.24,z+d/2,.12,'#99babc');
  if(f.front){
   const east=f.front==='e',cub=kind==='cubicle',len=east?d:w;
@@ -48,7 +56,7 @@ function furnitureSVG(r){return furnishings(r).map(f=>{
    p+=disk(x+(east?.34:w-.38),z+d*.5,.13,'#608388');
    const u=east?x+w:x+f.at+f.opening,v=east?z+f.at+f.opening:z+(f.front==='s'?d:0);
    p+=disk(u,v,.07,'#aa794b');
-   p+=east?stripe(u-.1,v,.04,.59):stripe(u,v+(f.front==='s'?-.1:.08),.53,.04);
+   p+=east?stripe(u-.1,v,.04,Math.min(.59,z+d-v)):stripe(u,v+(f.front==='s'?-.1:.08),.53,.04);
   }
  }else if(kind==='shower')p+=disk(x+w*.4,z+d*.48,.16,'#517d86')+stripe(x+w-.06,z,.06,d*.46);
  if(kind==='seatedshower')p+=stripe(x+w-.11,z,.1,d)+stripe(x+.52,z+.2,.39,.6,'#eee4cc')+disk(x+.83,z+.5,.115,'#405457');
@@ -114,7 +122,7 @@ function roomSVG(r){let active=r.id===selected;let title=showLabels&&!r.id.start
 }
 function renderPlan(){$('#plan').style.cursor=zoom>1?'grab':'default';let b=extents();let center=planCenter||{x:b.x+b.w/2,z:b.z+b.d/2};let w=b.w/zoom,d=b.d/zoom;let v=`${center.x-w/2} ${center.z-d/2} ${w} ${d}`;let body='';
  if(level==='SITE'){
-  body=parcels.map(t=>sRect(t.x,t.z,t.w,t.d,t.id==='home'?'#dce8d1':'#d5e0d0')).join('')+sRect(-12,-7,124,5,'#c6cec9')+sRect(38,73,74,5,'#c6cec9')+rampSVG();
+  body=parcels.map(t=>sRect(t.x,t.z,t.w,t.d,t.id==='home'?'#dce8d1':'#d5e0d0')).join('')+sRect(-12,-7,122,5,'#c6cec9')+sRect(38,70.5,72,5,'#c6cec9')+rampSVG();
   body+=sRect(gardenPath.x,gardenPath.z,gardenPath.w,gardenPath.d,'#c8c4b4');
   body+=outdoorAisles.map(t=>sRect(t.x,t.z,t.w,t.d,'#c4c1af')).join('');
   body+=`<polygon points="${footprint['1F'].map(p=>p.join(',')).join(' ')}" fill="#b2c2c1" stroke="#253e45" stroke-width=".2"/><text x="17" y="9" text-anchor="middle" font-size="1.1">펜션 · 내부 보기</text><text x="17" y="11" text-anchor="middle" font-size=".7">1층 침실 2개 · 2층 침실 3개</text>`;
@@ -142,7 +150,7 @@ function renderPicker(){$('#room-picker').innerHTML=[...current().filter(r=>r.ty
 function select(id){let r=rooms.find(x=>x.id===id);if(!r)return;selected=id;if(r.level!==level&&!(level==='SITE'&&r.entrance))setLevel(r.level,id);else{renderDetail();renderPlan();model?.highlight(selected)}}
 function setLevel(next,id){level=next;selected=id||({SITE:'pool',B1:'parking','1F':'living','2F':'guest-b'})[next];zoom=1;planCenter=null;document.querySelectorAll('[data-level]').forEach(b=>{let on=b.dataset.level===level;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('#roof-label').classList.remove('hidden');renderPicker();renderDetail();renderPlan();if(model)model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});}
 async function setView(next){view=next;document.querySelectorAll('[data-view]').forEach(b=>{let on=b.dataset.view===view;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('#plan').classList.toggle('hidden',view!=='plan');$('#model').classList.toggle('hidden',view!=='3d');$('#viewer-caption').textContent=view==='3d'?'드래그: 회전 · 휠/두 손가락: 확대 · 공간 클릭: 설비':'북쪽 ↑ · 남쪽 ↓ · 확대 후 끌어서 이동 · 방 클릭: 설비';
- if(view==='3d'&&!model){try{const {createModel}=await import('./model3d.js?v=retreat-28c');model=createModel($('#model'),select);model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});window.residenceModel=model;}catch(e){$('#model').innerHTML='<div class="error3d"><h2>3D 화면을 열 수 없습니다</h2><p>이 브라우저의 그래픽 기능을 사용할 수 없습니다. 평면도에서 모든 공간과 설비를 확인할 수 있습니다.</p><button id="back-plan">평면도로 돌아가기</button></div>';$('#back-plan').onclick=()=>setView('plan');console.error(e)}}model?.resize();}
+ if(view==='3d'&&!model){try{const {createModel}=await import('./model3d.js?v=retreat-29a');model=createModel($('#model'),select);model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});window.residenceModel=model;}catch(e){$('#model').innerHTML='<div class="error3d"><h2>3D 화면을 열 수 없습니다</h2><p>이 브라우저의 그래픽 기능을 사용할 수 없습니다. 평면도에서 모든 공간과 설비를 확인할 수 있습니다.</p><button id="back-plan">평면도로 돌아가기</button></div>';$('#back-plan').onclick=()=>setView('plan');console.error(e)}}model?.resize();}
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>setLevel(b.dataset.level));document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#reset').onclick=()=>{zoom=1;planCenter=null;renderPlan();model?.reset()};$('#top').onclick=()=>{if(view==='3d')model?.preset('top');else{zoom=1;planCenter=null;renderPlan()}};$('#south').onclick=()=>{if(view==='3d')model?.preset('south');else{setLevel('2F');select('guest-b')}};
 $('#labels').onchange=e=>{showLabels=e.target.checked;renderPlan();model?.setLabels(showLabels)};for(const id of ['walls','roofs','spa-open'])$('#'+id).onchange=()=>model?.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});

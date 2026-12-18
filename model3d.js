@@ -1,9 +1,9 @@
-import {atelier} from './atelier.js?v=retreat-28c';
-import {parcels,ramp,gardenPath,gates,fencePieces,estateOutline,garageOutline,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-28c';
+import {atelier} from './atelier.js?v=retreat-29a';
+import {parcels,ramp,gardenPath,gates,fencePieces,estateOutline,garageOutline,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-29a';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {rooms,houseEntrances,bounds,footprint,stalls} from './rooms.js?v=retreat-28c';
-import {furnishings} from './furniture.js?v=retreat-28c';
+import {rooms,houseEntrances,bounds,footprint,stalls} from './rooms.js?v=retreat-29a';
+import {furnishings} from './furniture.js?v=retreat-29a';
 export function createModel(host,onSelect){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8eeec');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);
  const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,600);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=5;controls.maxDistance=350;controls.target.set(0,0,0);
@@ -38,7 +38,7 @@ export function createModel(host,onSelect){
  function drawFurniture(r){for(const f of furnishings(r)){
   if(detail.furniture(r,f))continue;
   let {x,z,w,d,h,color,kind}=f;const id=r.id;const entryBase=activeLevel==='SITE'&&r.entrance?.18:0;
-  if(kind==='shoecabinet'){box(x,z,w,d,h,color,entryBase,id);for(let i=0;i<2;i++){box(x+.02+i*w/2,z+d-.025,w/2-.04,.035,h-.06,'#c3ae8b',entryBase+.03,id);box(x+w/2-.08+i*.16,z+d+.01,.025,.035,.12,'#576b62',entryBase+h*.52,id)}continue;}
+  if(kind==='shoecabinet'){box(x,z,w,d,h,color,entryBase,id);for(let i=0;i<2;i++){box(x+.02+i*w/2,z+(f.face==='n'?-.01:d-.025),w/2-.04,.035,h-.06,'#c3ae8b',entryBase+.03,id);box(x+w/2-.08+i*.16,z+(f.face==='n'?-.04:d+.01),.025,.035,.12,'#576b62',entryBase+h*.52,id)}continue;}
   if(kind==='slipperrack'){for(const xx of [x,x+w-.04])box(xx,z,.04,d,h,color,entryBase,id);for(let tier=0;tier<3;tier++){const y=entryBase+.08+tier*.23;box(x,z,w,d,.035,color,y,id);for(let pair=0;pair<2;pair++)for(let shoe=0;shoe<2;shoe++)box(x+.034+pair*w*.46+shoe*w*.174,z+.045,w*.14,.20,.04,'#eadfc5',y+.035,id)}continue;}
   if(kind==='screen'){const horizontal=f.face==='w'||f.face==='e';const gh=f.screenHeight||w*9/16;if(horizontal){box(x,z,w,d,gh,color,h-gh,id);box(f.face==='e'?x+w+.003:x-.02,z+.04,.02,d-.08,gh-.08,'#537a87',h-gh+.04,id)}else{box(x,z,w,d,gh,color,h-gh,id);box(x+.04,f.face==='s'?z+d+.003:z-.02,w-.08,.02,gh-.08,'#537a87',h-gh+.04,id)}continue;}
   if(kind==='floorbed'){box(x,z,w,d,.06,color,0,id);box(x+.05,z+.08,w-.1,.3,.05,'#fcfaf1',.06,id);continue}
@@ -60,7 +60,19 @@ export function createModel(host,onSelect){
   if(kind==='rack'){for(const xx of [x,x+w-.08])box(xx,z,.08,d,h,color,0,id);box(x,z,w,.08,.08,color,h-.08,id);box(x,z,w,.08,.08,color,.1,id);continue}
   if(kind==='ring'){box(x,z,w,d,h,color,0,id);x+=.85;z+=.85;w=6.1;d=6.1;for(const xx of [x,x+w])for(const zz of [z,z+d])cylinder(xx-.04,zz-.04,.08,.08,1.8,'#e3e8df',h,id);for(let y=h+.4;y<h+1.6;y+=.35)line([[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],[x,y,z]],'#d45f54');continue}
   if(kind==='shelf'&&r.id==='store-b'){for(const zz of [z,z+d-.055])box(x,zz,w,.055,h,color,0,id);for(let y=.16;y<h;y+=.44){box(x,z,w,d,.04,color,y,id);for(let j=0;j<3;j++)box(x+.04,z+.1+j*.71,.47,.62,.29,j%2?'#819899':'#c6b792',y+.04,id)}continue}
-  if(kind==='shelf'){box(x,z,w,d,h,color,0,id);for(let y=.4;y<h;y+=.5){box(x+.05,z-.01,w-.1,.03,.05,'#dbc5a3',y,id);for(let k=0;k<Math.min(w/.2,12);k++)box(x+.1+k*.17,z-.03,.1,.07,.28,k%2?'#6c8681':'#a3b7a0',y+.05,id)}continue}
+  if(kind==='shelf'){
+   const east=f.face==='e',len=east?d:w,depth=east?w:d;
+   const panel=(u,v,a,b,ht,c,y)=>east?box(x+v,z+u,b,a,ht,c,y,id):box(x+u,z+v,a,b,ht,c,y,id);
+   panel(0,0,len,.04,h,color,0);
+   for(const u of [0,len-.045])panel(u,0,.045,depth,h,color,0);
+   for(let tier=0;tier<=4;tier++){
+    const y=.09+tier*(h-.14)/4;
+    panel(0,0,len,depth,.045,'#c8a97d',y);
+    if(tier===4)break;
+    const n=Math.floor((len-.14)/.21);
+    for(let j=0;j<n;j++)panel(.07+j*.21,depth-.26,.18,.24,.22+(j%3)*.04,['#657f83','#b58d6c','#94a598'][(tier+j)%3],y+.045);
+   }continue
+  }
   if(f.front){
    const cub=kind==='cubicle',east=f.front==='e',length=east?d:w;
    const top=cub&&options.lowWalls?.83:h;
@@ -109,7 +121,7 @@ export function createModel(host,onSelect){
    continue;
   }
   if(kind==='pooltable'||kind==='carom'||kind==='pingpong'){box(x,z,w,d,.18,'#8f7354',h-.18,id);box(x+.12,z+.12,w-.24,d-.24,.03,color,h,id);for(let i=0;i<4;i++)box(x+(i%2)*(w-.3),z+Math.floor(i/2)*(d-.3),.3,.3,h-.18,'#715c49',0,id);if(kind==='pingpong')box(x+w/2,z,.03,d,.16,'#bccdc6',h,id);else for(let k=0;k<4;k++)cylinder(x+.7+k*.18,z+.5,.09,.09,.09,['#f6f4e9','#d69d53','#c35552','#2e4354'][k],h+.03,id);continue}
-  if(kind==='washer'){box(x,z,w,d,h,color,0,id);const door=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.08,24),mat('#667e7e'));door.rotation.x=Math.PI/2;door.position.set(x+w/2-offset.x,h*.5,z-offset.z-.025);root.add(door);continue}
+  if(kind==='washer'){box(x,z,w,d,h,color,0,id);const door=new THREE.Mesh(new THREE.CylinderGeometry(.214,.214,.06,24),mat('#667e7e'));door.rotation.x=Math.PI/2;door.position.set(x+w/2-offset.x,h*.5,z+d-offset.z+.012);root.add(door);continue}
   if(kind==='piano'){box(x,z,w,d,h,color,0,id);box(x+.07,z+d-.25,w-.14,.24,.07,'#f4f3e8',h,id);for(let k=0;k<16;k++)box(x+.1+k*(w-.2)/16,z+d-.23,.025,.13,.055,'#18282e',h+.07,id);continue}
   if(kind==='car'){box(x,z,w,d,h*.55,color,0,id);box(x+.2,z+1,w-.4,d*.45,h*.45,'#4c6770',h*.55,id);continue}
   box(x,z,w,d,h,color,0,id);
@@ -127,7 +139,7 @@ export function createModel(host,onSelect){
  function court(r){const c=r.court;let x=r.x+c.x,z=r.z+c.z,w=c.w,d=c.d,id=r.id,y=.14;
  box(x,z,w,d,.025,id==='basket'?'#c7ab7e':id==='tennis'?'#638c99':'#719776',.08,id);
  line([[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],[x,y,z]],'#f8faf4');if(!c.vertical)line([[x+w/2,y,z],[x+w/2,y,z+d]],'#f8faf4');
- if(id==='futsal'||id==='basket'){const radius=id==='basket'?1.8:3;const pts=[];for(let i=0;i<=64;i++)pts.push([x+w/2+radius*Math.cos(i/64*6.28),y,z+d/2+radius*Math.sin(i/64*6.28)]);line(pts);const a=id==='basket'?5.8:6,b=id==='basket'?4.9:12;for(const k of [x,x+w-a])line([[k,y,z+(d-b)/2],[k+a,y,z+(d-b)/2],[k+a,y,z+(d+b)/2],[k,y,z+(d+b)/2]]);}
+ if(id==='futsal'||id==='basket'){const radius=id==='basket'?1.8:3;const pts=[];for(let i=0;i<=64;i++)pts.push([x+w/2+radius*Math.cos(i/64*2*Math.PI),y,z+d/2+radius*Math.sin(i/64*2*Math.PI)]);line(pts);const a=id==='basket'?5.8:6,b=id==='basket'?4.9:12;for(const k of [x,x+w-a])line([[k,y,z+(d-b)/2],[k+a,y,z+(d-b)/2],[k+a,y,z+(d+b)/2],[k,y,z+(d+b)/2],[k,y,z+(d-b)/2]]);}
  if(id==='futsal')for(const gx of [x,x+w]){box(gx-.05,z+d/2-1.5,.1,3,2,'#d6e7dd',0,id,{wireframe:true});line([[gx,2,z+d/2-1.5],[gx,2,z+d/2+1.5]],'#fff')}
  if(id==='tennis'&&c.vertical){box(x,z+d/2-.02,w,.04,.914,'#a9c2b4',0,id,{transparent:true,opacity:.5,wireframe:true});for(const xx of [x+1.37,x+w-1.37])line([[xx,y,z],[xx,y,z+d]]);for(const zz of [z+d/2-6.4,z+d/2+6.4])line([[x+1.37,y,zz],[x+w-1.37,y,zz]]);line([[x+w/2,y,z+d/2-6.4],[x+w/2,y,z+d/2+6.4]]);return}
  if(id==='tennis'){box(x+w/2-.02,z,.04,d,.914,'#a9c2b4',0,id,{transparent:true,opacity:.5,wireframe:true});for(const zz of [z+1.37,z+d-1.37])line([[x,y,zz],[x+w,y,zz]]);for(const xx of [x+w/2-6.4,x+w/2+6.4])line([[xx,y,z+1.37],[xx,y,z+d-1.37]]);line([[x+w/2-6.4,y,z+d/2],[x+w/2+6.4,y,z+d/2]]);}
@@ -136,11 +148,11 @@ export function createModel(host,onSelect){
  function slab(points,color,y,height,room){const shape=new THREE.Shape();points.forEach(([x,z],i)=>i?shape.lineTo(x,z):shape.moveTo(x,z));shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});geo.rotateX(Math.PI/2);const mesh=new THREE.Mesh(geo,mat(color));mesh.position.set(-offset.x,y+height,-offset.z);mesh.receiveShadow=true;if(room)mesh.userData.room=room;root.add(mesh);if(room)selectables.push(mesh);}
  function siteBuilding(){
   // Reveal entry interiors in the massing view; the floor plans retain the complete envelope.
-  const westCut=[[0,8.6],[2.6,8.6],[2.6,6.4],[0,6.4]];
-  const groundWest=[[0,8.6],[2.6,8.6],[2.6,8.2],[3.05,8.2],[3.05,6.8],[2.6,6.8],[2.6,6.4],[0,6.4]];
+  const westCut=[[0,8.6],[1.9,8.6],[1.9,6.4],[0,6.4]];
+  const groundWest=[[0,8.6],[1.9,8.6],[1.9,8.2],[2.35,8.2],[2.35,6.8],[1.9,6.8],[1.9,6.4],[0,6.4]];
   const entry=houseEntrances.find(r=>r.id==='entry-terrace'),door=entry.doors.find(d=>d.side==='n');
   const left=entry.x+door.at,right=left+door.width;
-  const ground=footprint['1F'].flatMap(p=>p[0]===entry.x&&p[1]===18.8?[[entry.x+entry.w,18.8],[entry.x+entry.w,entry.z],[right,entry.z],[right,entry.z-.45],[left,entry.z-.45],[left,entry.z],p]:[p]).concat(groundWest);
+  const ground=footprint['1F'].flatMap(p=>p[0]===entry.x&&p[1]===17.4?[[entry.x+entry.w,17.4],[entry.x+entry.w,entry.z],[right,entry.z],[right,entry.z-.45],[left,entry.z-.45],[left,entry.z],[entry.x,entry.z],p]:[p]).concat(groundWest);
   const upper=footprint['2F'].concat(westCut);
   slab(footprint['1F'],'#acbdb7',.1,.08,'living');slab(ground,'#e3e4d9',.18,3.1,'living');slab(upper,'#d7ded3',3.28,3.1,'guest-b');slab(upper,'#46565c',6.38,.15,'guest-b');studio.skin(root.children.at(-1),'roof');detail.facade(footprint,rooms,options.roofs);
   text('펜션 · 내부 보기',16,12,2.8,'living');
@@ -165,7 +177,7 @@ export function createModel(host,onSelect){
   sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=level==='SITE'?-.001:-.00018;
   sun.shadow.normalBias=level==='SITE'?0:.025;
   const list=rooms.filter(r=>r.level===level);if(level==='1F')list.push(rooms.find(r=>r.id==='bbq'));if(level==='SITE')list.push(...houseEntrances);
-  if(level==='SITE'){for(const p of parcels){const base=box(p.x,p.z,p.w,p.d,.12,p.id==='home'?'#b3ca94':'#d0dec9',-.12);if(p.id==='home')studio.skin(base,'grass');}box(-12,-7,124,5,.06,'#bac5c0');box(38,73,74,5,.06,'#bac5c0');box(gardenPath.x,gardenPath.z,gardenPath.w,gardenPath.d,.025,'#c8c4b4',.01);siteBuilding();drawRamp(0);boundaries();parkingLines(outdoorStalls,outdoorAisles,'outdoor-parking');}
+  if(level==='SITE'){for(const p of parcels){const base=box(p.x,p.z,p.w,p.d,.12,p.id==='home'?'#b3ca94':'#d0dec9',-.12);if(p.id==='home')studio.skin(base,'grass');}box(-12,-7,122,5,.06,'#bac5c0');box(38,70.5,72,5,.06,'#bac5c0');box(gardenPath.x,gardenPath.z,gardenPath.w,gardenPath.d,.025,'#c8c4b4',.01);siteBuilding();drawRamp(0);boundaries();parkingLines(outdoorStalls,outdoorAisles,'outdoor-parking');}
  else if(level==='B1'){slab(garageOutline,'#879397',-.3,.3);studio.skin(root.children.at(-1),'stone');
   for(const z of [6.5,25.5])for(let x=2;x<30;x+=2)detail.part(x,z,1,.085,.014,'#ffce73',.093);
   for(const x of [-2,31])for(let z=7;z<25;z+=2)detail.part(x,z,.085,1,.014,'#ffce73',.093);drawRamp(3.6);basementWalls();}

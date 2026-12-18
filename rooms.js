@@ -1,4 +1,4 @@
-import {estateOutline,garageOutline,undergroundStalls} from './site-layout.js?v=retreat-28c';
+import {estateOutline,garageOutline,undergroundStalls} from './site-layout.js?v=retreat-29a';
 export const C={living:'#e1d8c8',play:'#c9dce3',music:'#ccd4e0',service:'#d6deda',sleep:'#e3d5bb',spa:'#c4dfd8',outdoor:'#b8ceae',hall:'#e6e7df'};
 const D=(side,at,width=1)=>({side,at,width});
 const r=(id,name,level,x,z,w,d,type,items,extra={})=>({id,name,level,x,z,w,d,type,color:C[type],items,...extra});
@@ -21,7 +21,6 @@ export const rooms=[
  r('stairs-1','계단','1F',32.4,0,3.6,6.4,'hall',['지하 · 2층 연결']),
  r('hall-1','공용 복도','1F',0,6.4,36,2.2,'hall',['거실 · 부엌 문 없이 연결','오락실 독립 출입'],{doors:[D('w',.4,1.4)]}),
  r('living','열린 거실','1F',0,8.6,18,8.8,'living',['100인치 TV · 본체 폭 2.235 m','소파 · 스피커 · PlayStation','복도·부엌과 문 없는 큰 공간'],{openSides:['n','e','s'],note:'북쪽 공용 복도, 남쪽 침실 복도, 동쪽 부엌에 막는 문이 없습니다. 소파와 TV 사이 약 4 m의 시청 거리를 두었습니다.'}),
- r('bed-hall','1층 침실 복도','1F',0,17.4,18,1.4,'hall',['1층 침실 3개 출입']),
  r('kitchen','열린 부엌 · 다이닝','1F',18,8.6,8,10.2,'living',['벽면 조리대 깊이 0.6 m','아일랜드 3 × 1.1 m','조리 통로 1.2 m 이상','부엌 내부 식탁 없음 · 거실 쪽 공용 식탁 이용','냉장고 · 오븐 · 식기세척기 · 환풍창','바로 앞 지붕 테라스'],{openSides:['n','w'],doors:[D('s',1.6,2.4)],windows:[{side:'s',at:5.5,width:1.2,height:.6,sill:1.4}],note:'실제 Frangipani 리조트 빌라의 주방·야외 다이닝과 deVOL Pimlico 주방의 벽면 작업대·독립 아일랜드·인접 다이닝을 참고했습니다. 조리 영역과 식탁의 의자·통행 영역을 나누고 남쪽 문으로 테라스에 바로 나갑니다.'}),
  r('billiard','당구장','1F',26,8.6,10,10.2,'play',['9 ft 포켓볼 2.911 × 1.645 m','4구 테이블 3.10 × 1.70 m','각 테이블에 벽쪽 4인 소파 2개씩','큐 스트로크 여유 1.45 m 이상'],{doors:[D('n',4.1,1.2)],windows:[{side:'s',at:3.7,width:2.6}],note:'네 소파를 북·남 벽에 두었습니다. 두 테이블 사이 약 2.96 m, 테이블 외곽 최소 1.45 m 큐 여유를 확보한 102 m² 방입니다.'}),
  bed('master','주인방','1F',0,18.8,8,3),bed('guest-c','손님방 C','1F',8,18.8,3.5,0),bed('guest-d','손님방 D','1F',11.5,18.8,3.5,0),
@@ -71,7 +70,6 @@ rooms.push(r('outdoor-parking','남쪽 야외 주차 · 14대','SITE',39.5,66,37
 rooms.push(r('outdoor-parking-n','중앙 야외 주차 · 14대','SITE',39.5,25.5,37.8,5.5,'service',['2.7 × 5.5 m 구획 14개','남쪽 6 m 통로']));rooms.push(r('outdoor-parking-e','동쪽 야외 주차 · 8대','SITE',85.5,20,21.6,5.5,'service',['2.7 × 5.5 m 구획 8개','남쪽 6 m 통로']));
 // Tighter living wing and pool-side camping; retain all five south-facing bedrooms.
 update('living',{w:11.5,d:6.8,items:['78.2 m² 열린 거실','서쪽 벽 100인치 TV · 4인 소파 2개','남북 세로형 식탁 · 1.1 × 3.2 m','긴 양쪽 면에 4인씩 · 총 8석','양 끝 좌석 없음 · 소파 쪽 통로 1.85 m'],note:'소파 뒤 식탁을 90도 돌려 남북으로 길게 배치했습니다. 크기는 폭 1.1 × 길이 3.2 m이며, 긴 서쪽·동쪽 면에 각각 4명씩 앉습니다. 북쪽·남쪽 양 끝에는 의자가 없습니다. 부엌 안 식탁은 삭제했습니다. 의자를 놓은 상태에서 소파 쪽 약 1.85 m, 주방 쪽 약 1.80 m 통로가 남습니다.'});
-update('bed-hall',{z:15.4,w:11.5,items:['주인방과 손님방 C 사이의 복도로 연결']});
 update('master',{z:16.8});update('guest-c',{z:16.8});update('guest-d',{level:'2F',x:16,z:8.6});
 update('kitchen',{x:11.5});update('billiard',{x:19.5});update('bbq',{x:11.5});
 update('pool',{x:1,z:29});update('sun-n',{x:1,z:26});update('sun-s',{x:1,z:35.5});
@@ -134,14 +132,10 @@ update('gym',{w:16.5,zones:[...[0,1].map(i=>({x:10.37,z:1.94+i*3.74,r:1.5})),...
 update('master',{items:['서쪽 머리맡 킹 침대 · 출입문 옆 동쪽 TV','방 안으로 열리는 남쪽 옷장','ㄱ자 책상 · 스타일러','전용 욕실 · 환기창',...sanitary]});
 update('living',{items:['서쪽 TV와 콘솔','일체형 5인 소파 · 남쪽 두 자리 연장','남향 2인 소파 · 6인 원형 테이블','세로형 8인 식탁'],note:'TV를 향한 등받이 한 줄과 길게 뻗은 두 좌석을 한 몸체로 연결했습니다.'});
 update('kitchen',{z:9.4,w:5.9,d:6.1,openSides:['w','s'],items:['북쪽 가전과 조리대 · 동쪽 싱크','안쪽으로 꺾이는 남쪽 가스레인지 조리대','세로 아일랜드 1.1 × 3 m','식탁 의자에서 아일랜드까지 1.95 m'],note:'아일랜드와 반도형 조리대 사이 1.35 m를 확보했습니다. 테라스 현관 쪽에는 1.3 m 통로가 있습니다.'});
-rooms.push(r('cook-hall','주방 앞 복도','1F',11.5,8.6,5.9,.8,'hall',['공용 복도 확장']));
-rooms.push(r('deck-hall','테라스 연결 통로','1F',11.5,15.5,5.9,1.3,'hall',['독립 현관 연결']));
 update('entry-terrace',{w:4.4,doors:[{...D('s',.5,2.4),sliding:true},{...D('n',.15,1.2),sliding:true}],windows:[{side:'s',at:3.25,width:.76,height:.6,sill:1.4}],items:['북쪽 왼쪽 주방 연결문 1.2 m','테라스 미닫이문 2.4 m','벽면 신발장과 실내화 거치대']});
 update('billiard',{x:17.4,z:10,w:9.8,d:8.8,doors:[D('n',4.25,1.3)],windows:[{side:'s',at:3.6,width:2.6}],note:'테이블 사이 약 3.2 m, 소파와 테이블 끝 사이는 최소 1.75 m입니다. 양쪽에서 동시에 큐를 쓰는 경우를 고려했습니다.'});
-rooms.push(r('cue-hall','당구장 앞 복도','1F',17.4,8.6,9.8,1.4,'hall',['공용 복도 확장']));
 update('wc-1b',{note:'공용 복도에서 들어와 왼쪽에 변기와 세면대, 맞은편에 샤워 부스를 두었습니다.',x:27.2,w:2.5,d:3.4,doors:[D('n',.25,.88)],windows:[vent('s',1.1)]});
 update('board',{z:0,d:5.55,doors:[D('s',.28,1)],note:'지름 1.829 m의 원탁과 8석을 유지하고 선반 및 의자 뒤로 약 0.8 m 이상 남겼습니다.'});
-rooms.push(r('board-hall','보드게임방 앞 복도','1F',21,5.55,6,.85,'hall',['공용 복도 확장']));
 update('dressing',{z:1.4,d:5,doors:[D('s',3.57,1.22),{...D('e',3.36,1.52),sliding:true}]});
 update('wc-dress',{z:1.4,doors:[D('w',2.1,.9),D('e',2.1,.9)]});
 update('shower',{z:1.4,d:5,doors:[D('e',3.5,1.15)]});
@@ -149,9 +143,24 @@ update('spa-out',{z:1.05,d:5.35,note:'탕과 벽 벤치 사이 1.25 m, 남쪽으
 for(const id of ['guest-a','guest-b','guest-d','passage-d','lounge'])update(id,{d:6.6});
 for(const id of ['guest-a','guest-b'])update(id,{note:'52.8 m²에 남쪽 퀸 침대와 5인용 바닥 침구, 전용 욕실을 함께 배치했습니다.'});
 update('lounge',{note:'공용 복도와 A 출입구를 비우고 남향 창가에 원탁과 소파를 모았습니다.'});
+// Compact envelope: living and dining now open straight onto the two vestibules.
+update('living',{openSides:['n','e']});
+update('kitchen',{z:8.6,d:6.8,openSides:['w'],note:'거실과 같은 선에서 시작해 테라스 현관으로 바로 이어집니다. 아일랜드와 반도형 조리대 사이 1.35 m입니다.'});
+update('billiard',{z:8.6});
+update('board',{z:.85});
+update('entry-side',{w:1.9,items:['양쪽 미닫이문 폭 1.4 m','벽붙임 신발장 1 × 0.31 m','실내화 거치대 0.58 × 0.29 m']});
+update('entry-terrace',{z:15.4,items:['북쪽 왼쪽 주방 연결문 1.2 m','테라스 미닫이문 2.4 m','신발장 0.75 × 0.28 m · 실내화 거치대']});
+update('bbq',{z:17.4});
+for(const id of ['master','guest-c','passage-c'])update(id,{z:15.4,d:5.65});
+update('guest-d',{d:5.65,note:'손님방 C와 같은 크기입니다. 큰 손님방 B 맞은편 복도에서 출입합니다.'});
+update('passage-d',{d:5.65});
+update('tennis',{x:85,z:32.8});
+update('gym',{x:85});
+update('outdoor-parking',{z:64});
+update('outdoor-parking-e',{x:84,z:17});
 export const houseEntrances=rooms.filter(r=>r.entrance);
 export const levelNames={SITE:'전체 부지',B1:'지하 1층','1F':'1층','2F':'2층'};
-export const bounds={SITE:{x:-12,z:-7,w:124,d:85},B1:{x:-13,z:-5,w:54,d:47},'1F':{x:-2,z:-3,w:40,d:32},'2F':{x:-2,z:-3,w:40,d:23}};
-export const footprint={'1F':[[0,0],[36,0],[36,8.6],[29.7,8.6],[29.7,12],[27.2,12],[27.2,18.8],[13,18.8],[13,23.8],[0,23.8]],'2F':[[0,1.4],[10.5,1.4],[10.5,0],[18.5,0],[18.5,1.05],[24.2,1.05],[24.2,0],[36,0],[36,8.6],[25,8.6],[25,15.2],[0,15.2]]};
+export const bounds={SITE:{x:-12,z:-7,w:122,d:82.5},B1:{x:-13,z:-5,w:54,d:47},'1F':{x:-2,z:-3,w:40,d:28},'2F':{x:-2,z:-3,w:40,d:23}};
+export const footprint={'1F':[[0,0],[21,0],[21,.85],[27,.85],[27,0],[36,0],[36,8.6],[29.7,8.6],[29.7,12],[27.2,12],[27.2,17.4],[13,17.4],[13,21.05],[0,21.05]],'2F':[[0,1.4],[10.5,1.4],[10.5,0],[18.5,0],[18.5,1.05],[24.2,1.05],[24.2,0],[36,0],[36,8.6],[25,8.6],[25,14.25],[20,14.25],[20,15.2],[0,15.2]]};
 export const stalls=undergroundStalls;
 export const requirements=rooms.filter(x=>x.type!=='hall'||x.entrance).map(x=>[x.name,x.items.join(' · '),x.id]);
