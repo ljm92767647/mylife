@@ -1,4 +1,4 @@
-import {stalls} from './rooms.js?v=retreat-27a';
+import {stalls} from './rooms.js?v=retreat-27b';
 // All bounding sizes and positions are metres, shared without rescaling by SVG and 3D.
 export function furnishings(r){
  const a=[];
@@ -118,7 +118,7 @@ export function furnishings(r){
   for(let i=0;i<2;i++){
    const z=3.15+i*6;
    F('거울 방향 랙 '+(i+1),14.64,z-.6223,1.2192,1.2446,2.34315,'#52666b','rack',{face:'e'});
-   F('웨이트 벤치 '+(i+1),13.87,z-.3143,1.4351,.62865,.4445,'#7c8c89','bench',{face:'e'});
+   F('웨이트 벤치 '+(i+1),13.87,z-.3143,1.4351,.62865,.4445,'#354457','bench',{face:'e'});
    F('바벨 '+(i+1),15.54,z-1.1,.05,2.2,1.5,'#5b686b','barbell',{face:'e'});
   }
   F('벽붙임 2단 덤벨 거치대',11.52,15.25,1.9,.65,1.05,'#485b64','dumbbells');F('동쪽 벽 전체 거울',17.91,.08,.08,15.84,3.9,'#b8d8db','mirror');break;

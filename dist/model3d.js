@@ -1,9 +1,9 @@
-import {atelier} from './atelier.js?v=retreat-27a';
-import {parcels,ramp,gardenPath,gates,fencePieces,estateOutline,garageOutline,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-27a';
+import {atelier} from './atelier.js?v=retreat-27b';
+import {parcels,ramp,gardenPath,gates,fencePieces,estateOutline,garageOutline,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-27b';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {rooms,houseEntrances,bounds,footprint,stalls} from './rooms.js?v=retreat-27a';
-import {furnishings} from './furniture.js?v=retreat-27a';
+import {rooms,houseEntrances,bounds,footprint,stalls} from './rooms.js?v=retreat-27b';
+import {furnishings} from './furniture.js?v=retreat-27b';
 export function createModel(host,onSelect){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8eeec');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);
  const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,600);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=5;controls.maxDistance=350;controls.target.set(0,0,0);
@@ -46,7 +46,7 @@ export function createModel(host,onSelect){
   if(kind==='chair'||kind==='sofa'||kind==='sunbed'){const face=f.face||'n';box(x,z,w,d,kind==='chair'?.45:.43,color,0,id);const thick=kind==='chair'?.06:.15;const backH=kind==='sunbed'?.2:h-.43;
  if(face==='n'||face==='s')box(x,face==='n'?z+d-thick:z,w,thick,backH,color,.43,id);else box(face==='e'?x:x+w-thick,z,thick,d,backH,color,.43,id);continue}
  if(kind==='roundtable'){cylinder(x,z,w,d,.06,color,h-.06,id);cylinder(x+w/2-.16,z+d/2-.16,.32,.32,h-.06,'#a68a68',0,id);continue}
-  if(kind==='mirror'){box(x,z,w,d,h,color,0,id,{metalness:.85,roughness:.08});continue}
+  if(kind==='mirror'){box(x,z,w,d,h,color,0,id,{metalness:.18,roughness:.14});for(let i=0;i<8;i++)line([[x-.015,.8,z+.22+i*1.98],[x-.015,2.95,z+1.55+i*1.98]],'#e2f7fa');continue}
  if(kind==='fan'){box(x,z,w,d,.3,color,h-.3,id);continue}
  if(kind==='table'||kind==='counter'||kind==='bench'){box(x,z,w,d,.08,color,h-.08,id);if(kind==='counter')box(x,z,w,d,h-.08,color,0,id);else for(const dx of [.07,w-.12])for(const dz of [.07,d-.12])box(x+dx,z+dz,.05,.05,h-.08,color,0,id);continue}
   if(kind==='bath'){box(x,z,w,d,h,color,0,id);box(x+.2,z+.2,w-.4,d-.4,.08,'#6ab7bb',h-.06,id,{metalness:.15,roughness:.25});continue}
