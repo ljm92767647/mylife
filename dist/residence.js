@@ -1,6 +1,6 @@
-import {parcels,ramp,gardenPath,gates,fencePieces,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-27b';
-import {rooms,houseEntrances,levelNames,requirements,C,bounds,footprint,stalls} from './rooms.js?v=retreat-27b';
-import {furnishings} from './furniture.js?v=retreat-27b';
+import {parcels,ramp,gardenPath,gates,fencePieces,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-28c';
+import {rooms,houseEntrances,levelNames,requirements,C,bounds,footprint,stalls} from './rooms.js?v=retreat-28c';
+import {furnishings} from './furniture.js?v=retreat-28c';
 const $=s=>document.querySelector(s); let level='SITE',view='3d',selected='pool',showLabels=true,zoom=1,planCenter=null,model=null,panGesture=null,suppressClickUntil=0;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const current=()=>rooms.filter(r=>r.level===level);
@@ -8,13 +8,25 @@ const extents=()=>bounds[level];
 function sRect(x,z,w,d,fill,extra=''){return `<rect x="${x}" y="${z}" width="${w}" height="${d}" fill="${fill}" ${extra}/>`}
 function furnitureSVG(r){return furnishings(r).map(f=>{
  let p=sRect(f.x,f.z,f.w,f.d,f.color,'rx=".08" stroke="#50635e" stroke-width=".04"');
- if(f.kind==='bed')p+=f.head==='e'?sRect(f.x+f.w-.63,f.z+.1,.5,f.d-.2,'#fffaf0'):sRect(f.x+.1,f.z+(f.head==='s'?f.d-.65:.1),f.w-.2,.52,'#fffaf0');
+ if(f.kind==='bed')p+=['e','w'].includes(f.head)?sRect(f.x+(f.head==='w'?.13:f.w-.63),f.z+.1,.5,f.d-.2,'#fffaf0'):sRect(f.x+.1,f.z+(f.head==='s'?f.d-.65:.1),f.w-.2,.52,'#fffaf0');
  const {x,z,w,d,kind,face}=f;
  const stripe=(x,z,w,d,c='#344f52')=>sRect(x,z,w,d,c,'rx=".025"');
  const disk=(x,z,r,c)=>`<circle cx="${x}" cy="${z}" r="${r}" fill="${c}"/>`;
  if(kind==='tatami'){
   for(let i=0;i<8;i++)for(let j=0;j<6;j++)p+=stripe(x+i+.025,z+j+.025,.95,.95,i*j&&i<7&&j<5?'#b3d1d1':'#426982');
   if(showLabels)p+=`<text x="${x+4}" y="${z+3}" text-anchor="middle" font-size=".52" fill="#193f4c">주짓수 8 × 6 m</text>`;
+ }
+ if(kind==='sectional'){
+   p='';
+   for(let i=0;i<5;i++){
+    const len=i>=3?w:f.depth;
+    p+=sRect(x+w-len,z+i*d/5,len,d/5,'#a5b9a6','rx=".05" stroke="#5b766b" stroke-width=".028"');
+   }
+   p+=stripe(x+w-.19,z,.19,d);
+ }
+ if(face==='n'&&f.name.includes('옷장')){
+  p+=stripe(x,z,w,.055);
+  for(let i=0;i<6;i++)p+=stripe(x+.1+i*w/6,z+.06,.1,.04,'#f0e4bc');
  }
  if(kind==='chaise')p+=stripe(x+.1,z+.11,.33,d-.22,'#f2e1bc');
  if(kind==='dumbbells'&&showLabels)p+=`<text x="${x+w/2}" y="${z-.24}" font-size=".31" text-anchor="middle" fill="#173a3b">덤벨 1.9 m</text>`;
@@ -25,7 +37,20 @@ function furnitureSVG(r){return furnishings(r).map(f=>{
  if(kind==='bench'&&face==='e')p+=`<path d="M${x+w-.6} ${z+.12}l.25 .2-.25 .2" fill="none" stroke="white" stroke-width=".08"/>`;
  if(kind==='racing')p+=stripe(x+.08,z+.06,w-.16,.22)+disk(x+w/2,z+.97,.16,'#173439');
  if(kind==='toilet')p=stripe(x,z+(f.reverse?d-.17:0),w,.17,'#faf9ee')+disk(x+w/2,z+(f.reverse?.25:d-.25),.19,'#f8ffff')+disk(x+w/2,z+(f.reverse?.25:d-.25),.115,'#8db5b9');
- if(kind==='shower')p+=disk(x+w*.4,z+d*.48,.16,'#517d86')+stripe(x+w-.06,z,.06,d*.46);
+ if(kind==='toilet'&&face==='w')p=stripe(x+w-.17,z,.17,d,'#fcfaf4')+disk(x+.24,z+d/2,.2,'#fff')+disk(x+.24,z+d/2,.12,'#99babc');
+ if(f.front){
+  const east=f.front==='e',cub=kind==='cubicle',len=east?d:w;
+  p=sRect(x,z,w,d,cub?'#e6e6da':'#cce4e4','stroke="#436265" stroke-width=".045"');
+  const border=(a,b,width,col)=>east?stripe(x+w-width/2,z+a,width,b,col):stripe(x+a,z+(f.front==='s'?d:0)-width/2,b,width,col);
+  p+=border(0,f.at,.075,'#40646d')+border(f.at,f.opening,.1,'#f4f4e8')+border(f.at+f.opening,len-f.at-f.opening,.075,'#40646d');
+  if(cub)p+=stripe(x+f.at,z+d-f.opening,.04,f.opening);
+  else{
+   p+=disk(x+(east?.34:w-.38),z+d*.5,.13,'#608388');
+   const u=east?x+w:x+f.at+f.opening,v=east?z+f.at+f.opening:z+(f.front==='s'?d:0);
+   p+=disk(u,v,.07,'#aa794b');
+   p+=east?stripe(u-.1,v,.04,.59):stripe(u,v+(f.front==='s'?-.1:.08),.53,.04);
+  }
+ }else if(kind==='shower')p+=disk(x+w*.4,z+d*.48,.16,'#517d86')+stripe(x+w-.06,z,.06,d*.46);
  if(kind==='seatedshower')p+=stripe(x+w-.11,z,.1,d)+stripe(x+.52,z+.2,.39,.6,'#eee4cc')+disk(x+.83,z+.5,.115,'#405457');
  if(kind==='sink')p+=stripe(x+.07,z+.09,w-.14,d-.16,'#789b9f');
  if(kind==='hob')for(let i of [.15,.43])for(let j of [.16,.48])p+=disk(x+i,z+j,.1,'#afbcc1')+disk(x+i,z+j,.065,'#24393e');
@@ -56,9 +81,14 @@ function opening(r,open,isWindow=false){
 function sportsSVG(r){
  if(r.id==='gym'){
   let tiles='';
-  for(let i=1;i<18;i++)tiles+=sRect(r.x+i,r.z,.018,r.d,'#a4bbb5');
+  for(let i=1;i<r.w;i++)tiles+=sRect(r.x+i,r.z,.018,r.d,'#a4bbb5');
   for(let j=1;j<16;j++)tiles+=sRect(r.x,r.z+j,r.w,.018,'#a4bbb5');
-  return tiles+(showLabels?`<text x="${r.x+12}" y="${r.z+12}" font-size=".45" fill="white">헬스 매트</text>`:'');
+  for(const t of r.zones){
+   const x=r.x+t.x,z=r.z+t.z;
+   tiles+=t.r?`<circle cx="${x}" cy="${z}" r="${t.r}" fill="none" stroke="#f6d59b" stroke-width=".06" stroke-dasharray=".18 .14"/>`:sRect(x,z,t.w,t.d,'none','stroke="#f9dfa4" stroke-width=".06" stroke-dasharray=".18 .14"');
+   if(t.name&&showLabels)tiles+=`<text x="${x+t.w/2}" y="${z+1.3}" font-size=".32" text-anchor="middle" fill="white">${t.name}</text>`;
+  }
+  return tiles;
  }
  if(!r.court)return '';const vertical=r.court.vertical;let x=vertical?0:r.x+r.court.x,z=vertical?0:r.z+r.court.z,w=vertical?r.court.d:r.court.w,d=vertical?r.court.w:r.court.d;
  let p=sRect(x,z,w,d,r.id==='tennis'?'#638c99':r.id==='basket'?'#c7ab7e':'#719776','stroke="white" stroke-width=".08"');
@@ -92,7 +122,7 @@ function renderPlan(){$('#plan').style.cursor=zoom>1?'grab':'default';let b=exte
  if(level==='B1')body=rampSVG();
  body+=current().map(roomSVG).join(''); body+=current().map(r=>(r.openSides||[]).map(side=>{const o={side,at:0,width:['n','s'].includes(side)?r.w:r.d};let x=r.x,z=r.z;if(side==='s')z+=r.d;if(side==='e')x+=r.w;return `<path d="M${x} ${z}l${['n','s'].includes(side)?o.width:0} ${['e','w'].includes(side)?o.width:0}" stroke="${r.color}" stroke-width=".28"/>`}).join('')+(r.doors||[]).map(d=>opening(r,d)).join('')+(r.windows||[]).map(d=>opening(r,d,true)).join('')).join('');
  if(level==='SITE')body+=current().filter(r=>r.indoor).map(r=>(r.doors||[]).map(d=>opening(r,d)).join('')).join('');
- if(level==='1F'||level==='2F')body+=current().filter(r=>r.type==='sleep').map(r=>r.doors.map(d=>opening(r,d)).join('')).join('');
+ if(level==='1F'||level==='2F')body+=current().filter(r=>r.doors?.length).map(r=>r.doors.map(d=>opening(r,d)).join('')).join('');
  if(level==='SITE')body+=houseEntrances.map(r=>roomSVG(r)+`<text x="${r.x+r.w/2}" y="${r.z+r.d+.65}" text-anchor="middle" font-size=".5" fill="#175e54">${r.id==='entry-side'?'집 옆 출입문 1.4 m':'현관 왼쪽 주방 연결 · 테라스 문 2.4 m'}</text>`).join('')+stallSVG(outdoorStalls)+siteBoundarySVG();if(level==='1F')body+=roomSVG(rooms.find(r=>r.id==='bbq'))+houseEntrances.map(roomSVG).join('');
  if(level==='B1')body+=`<path d="M-2 25.5V6.5H31V25.5Z" stroke="#ecbb58" stroke-width=".09" fill="none" stroke-dasharray="1 1" pointer-events="none"/>`;
  if(level==='1F'||level==='SITE'){
@@ -112,7 +142,7 @@ function renderPicker(){$('#room-picker').innerHTML=[...current().filter(r=>r.ty
 function select(id){let r=rooms.find(x=>x.id===id);if(!r)return;selected=id;if(r.level!==level&&!(level==='SITE'&&r.entrance))setLevel(r.level,id);else{renderDetail();renderPlan();model?.highlight(selected)}}
 function setLevel(next,id){level=next;selected=id||({SITE:'pool',B1:'parking','1F':'living','2F':'guest-b'})[next];zoom=1;planCenter=null;document.querySelectorAll('[data-level]').forEach(b=>{let on=b.dataset.level===level;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('#roof-label').classList.remove('hidden');renderPicker();renderDetail();renderPlan();if(model)model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});}
 async function setView(next){view=next;document.querySelectorAll('[data-view]').forEach(b=>{let on=b.dataset.view===view;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('#plan').classList.toggle('hidden',view!=='plan');$('#model').classList.toggle('hidden',view!=='3d');$('#viewer-caption').textContent=view==='3d'?'드래그: 회전 · 휠/두 손가락: 확대 · 공간 클릭: 설비':'북쪽 ↑ · 남쪽 ↓ · 확대 후 끌어서 이동 · 방 클릭: 설비';
- if(view==='3d'&&!model){try{const {createModel}=await import('./model3d.js?v=retreat-27b');model=createModel($('#model'),select);model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});window.residenceModel=model;}catch(e){$('#model').innerHTML='<div class="error3d"><h2>3D 화면을 열 수 없습니다</h2><p>이 브라우저의 그래픽 기능을 사용할 수 없습니다. 평면도에서 모든 공간과 설비를 확인할 수 있습니다.</p><button id="back-plan">평면도로 돌아가기</button></div>';$('#back-plan').onclick=()=>setView('plan');console.error(e)}}model?.resize();}
+ if(view==='3d'&&!model){try{const {createModel}=await import('./model3d.js?v=retreat-28c');model=createModel($('#model'),select);model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});window.residenceModel=model;}catch(e){$('#model').innerHTML='<div class="error3d"><h2>3D 화면을 열 수 없습니다</h2><p>이 브라우저의 그래픽 기능을 사용할 수 없습니다. 평면도에서 모든 공간과 설비를 확인할 수 있습니다.</p><button id="back-plan">평면도로 돌아가기</button></div>';$('#back-plan').onclick=()=>setView('plan');console.error(e)}}model?.resize();}
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>setLevel(b.dataset.level));document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#reset').onclick=()=>{zoom=1;planCenter=null;renderPlan();model?.reset()};$('#top').onclick=()=>{if(view==='3d')model?.preset('top');else{zoom=1;planCenter=null;renderPlan()}};$('#south').onclick=()=>{if(view==='3d')model?.preset('south');else{setLevel('2F');select('guest-b')}};
 $('#labels').onchange=e=>{showLabels=e.target.checked;renderPlan();model?.setLabels(showLabels)};for(const id of ['walls','roofs','spa-open'])$('#'+id).onchange=()=>model?.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});
