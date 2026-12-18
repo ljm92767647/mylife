@@ -25,5 +25,19 @@
     });
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') panels.forEach(p => set(p, false)); });
+  // 접힌 칸 두께 = 처음 화면에서 제목 아래 남은 높이의 1/3 (펼쳐도 그대로 유지)
+  const main = rows.closest('.mh');
+  const mobile = matchMedia('(max-width: 700px)');
+  let lastW = 0;
+  function measure(force) {
+    if (!force && mobile.matches && innerWidth === lastW) return;  // 모바일 주소창 접힘에는 반응하지 않는다
+    lastW = innerWidth;
+    const top = rows.getBoundingClientRect().top + scrollY;
+    const h = Math.max(mobile.matches ? 120 : 150, Math.floor((innerHeight - top) / 3));
+    main.style.setProperty('--row-h', h + 'px');
+  }
+  addEventListener('resize', () => measure(false));
+  mobile.addEventListener('change', () => measure(true));
+  measure(true);
   panels.forEach(p => set(p, false));
 })();
