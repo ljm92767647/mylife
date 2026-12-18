@@ -1,6 +1,6 @@
-import {parcels,ramp,gardenPath,gates,fencePieces,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-29b';
-import {rooms,houseEntrances,levelNames,requirements,C,bounds,footprint,stalls} from './rooms.js?v=retreat-29b';
-import {furnishings} from './furniture.js?v=retreat-29b';
+import {garageOutline,parcels,ramp,gardenPath,gates,fencePieces,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-30a';
+import {rooms,houseEntrances,levelNames,requirements,C,bounds,footprint,stalls} from './rooms.js?v=retreat-30a';
+import {furnishings} from './furniture.js?v=retreat-30a';
 const $=s=>document.querySelector(s); let level='SITE',view='3d',selected='pool',showLabels=true,zoom=1,planCenter=null,model=null,panGesture=null,suppressClickUntil=0;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const current=()=>rooms.filter(r=>r.level===level);
@@ -120,6 +120,20 @@ function roomSVG(r){let active=r.id===selected;let title=showLabels&&!r.id.start
  let south=r.south&&showLabels?`<text x="${r.x+r.w/2}" y="${r.z+r.d-.8}" text-anchor="middle" font-size=".55" fill="#8e6c2c">S · 정남향</text>`:'';
  return `<g class="plan-room" tabindex="0" role="button" aria-label="${escape(r.name)} 설비 보기" data-room="${r.id}">${r.outline?`<polygon points="${r.outline.map(p=>p.join(',')).join(' ')}" fill="${r.color}" stroke="#657f79" stroke-width=".15"/>`:sRect(r.x,r.z,r.w,r.d,r.color,`stroke="${active?'#1b8174':'#657f79'}" stroke-width="${active?.22:.12}"`)}${r.id==='parking'?parkingSVG():''}${bath}${r.id.startsWith('stairs')?Array.from({length:20},(_,i)=>sRect(r.x+.2+Math.floor(i/10)*1.8,r.z+.5+(i%10)*.3,1.4,.3,i%2?'#baa98b':'#c9baa0','stroke="#9b8c74" stroke-width=".02"')).join('')+sRect(r.x+.2,r.z+3.5,3.2,1.2,'#c9baa0'):''}${sportsSVG(r)}${furnitureSVG(r)}${(r.doors||[]).map(d=>opening(r,d)).join('')}${(r.windows||[]).map(d=>opening(r,d,true)).join('')}${title}${showLabels&&r.type!=='hall'?`<text x="${r.x+r.w/2}" y="${r.z+r.d-.25}" text-anchor="middle" font-size=".36" fill="#40645b">${r.w} × ${r.d} m</text>`:''}${south}</g>`;
 }
+let showGarage=true;
+function garageOverlay(){
+ const points=garageOutline.map(p=>p.join(',')).join(' ');
+ const bays=stalls.map(t=>sRect(t.x,t.z,t.w,t.d,'none','stroke="#124f86" stroke-width=".09"')).join('');
+ const lanes=garageAisles.map(t=>sRect(t.x,t.z,t.w,t.d,'#215b92')).join('');
+ const labelY=Math.max(...garageOutline.map(p=>p[1]))+3.6;
+ return `<g pointer-events="none" aria-label="지하주차장 범위">
+ <polygon points="${points}" fill="#3383ce" fill-opacity=".095" stroke="#f7fbff" stroke-width=".42" stroke-opacity=".8"/>
+ <g opacity=".24">${bays}</g><g opacity=".075">${lanes}</g>
+ <polygon points="${points}" stroke="#124f86" stroke-width=".26" stroke-dasharray="1 .53" fill="none"/>
+ <path d="M6 ${labelY-1.4}v-2.2" stroke="#124f86" stroke-width=".16"/>
+ <rect x="-5" y="${labelY-1.45}" width="33" height="2.9" rx=".62" fill="#164e78"/>
+ <text x="11.5" y="${labelY+.39}" text-anchor="middle" font-size="1.15" font-weight="600" fill="white">B1 지하주차장 범위 · 43 × 41 m · ${stalls.length}대</text></g>`;
+}
 function renderPlan(){$('#plan').style.cursor=zoom>1?'grab':'default';let b=extents();let center=planCenter||{x:b.x+b.w/2,z:b.z+b.d/2};let w=b.w/zoom,d=b.d/zoom;let v=`${center.x-w/2} ${center.z-d/2} ${w} ${d}`;let body='';
  if(level==='SITE'){
   body=parcels.map(t=>sRect(t.x,t.z,t.w,t.d,t.id==='home'?'#dce8d1':'#d5e0d0')).join('')+sRect(-12,-7,122,5,'#c6cec9')+sRect(38,70.5,72,5,'#c6cec9')+rampSVG();
@@ -138,6 +152,7 @@ function renderPlan(){$('#plan').style.cursor=zoom>1?'grab':'default';let b=exte
   for(const x of [deck.x+.15,deck.x+deck.w-.15])for(const z of [deck.z+.15,deck.z+deck.d-.15])body+=sRect(x-.07,z-.07,.14,.14,'#354d43');
  }
  if(level!=='SITE'){let total=level==='B1'?43:36,start=level==='B1'?-5:0;body+=`<path d="M${start},-1.5h${total}" stroke="#7c918c" stroke-width=".04"/><text x="${start+total/2}" y="-1.8" text-anchor="middle" font-size=".55" fill="#526a64">${total} m</text>`}
+ if(level==='SITE'&&showGarage)body+=garageOverlay();
  let scale=level==='SITE'?10:5;body+=`<path d="M${b.x+2},${b.z+b.d-1}h${scale}" stroke="#294c4a" stroke-width=".16"/><text x="${b.x+2}" y="${b.z+b.d-1.5}" font-size=".55">${scale} m</text>`;
  $('#plan').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}" role="group" aria-label="${levelNames[level]} 공간 배치도" style="font-family:Arial,'Malgun Gothic',sans-serif">${body}</svg>`;
  $('#plan').querySelectorAll('[data-room]').forEach(el=>{el.addEventListener('click',()=>{if(performance.now()>suppressClickUntil)select(el.dataset.room)});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(el.dataset.room)}})});
@@ -148,11 +163,13 @@ function renderDetail(){const r=rooms.find(x=>x.id===selected);if(!r)return;$('#
 }
 function renderPicker(){$('#room-picker').innerHTML=[...current().filter(r=>r.type!=='hall'||r.entrance),...(level==='SITE'?houseEntrances:[])].map(r=>`<button data-room="${r.id}" class="${r.id===selected?'active':''}">${escape(r.name)}</button>`).join('');$('#room-picker').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.dataset.room));}
 function select(id){let r=rooms.find(x=>x.id===id);if(!r)return;selected=id;if(r.level!==level&&!(level==='SITE'&&r.entrance))setLevel(r.level,id);else{renderDetail();renderPlan();model?.highlight(selected)}}
-function setLevel(next,id){level=next;selected=id||({SITE:'pool',B1:'parking','1F':'living','2F':'guest-b'})[next];zoom=1;planCenter=null;document.querySelectorAll('[data-level]').forEach(b=>{let on=b.dataset.level===level;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('#roof-label').classList.remove('hidden');renderPicker();renderDetail();renderPlan();if(model)model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});}
-async function setView(next){view=next;document.querySelectorAll('[data-view]').forEach(b=>{let on=b.dataset.view===view;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('#plan').classList.toggle('hidden',view!=='plan');$('#model').classList.toggle('hidden',view!=='3d');$('#viewer-caption').textContent=view==='3d'?'드래그: 회전 · 휠/두 손가락: 확대 · 공간 클릭: 설비':'북쪽 ↑ · 남쪽 ↓ · 확대 후 끌어서 이동 · 방 클릭: 설비';
- if(view==='3d'&&!model){try{const {createModel}=await import('./model3d.js?v=retreat-29b');model=createModel($('#model'),select);model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});window.residenceModel=model;}catch(e){$('#model').innerHTML='<div class="error3d"><h2>3D 화면을 열 수 없습니다</h2><p>이 브라우저의 그래픽 기능을 사용할 수 없습니다. 평면도에서 모든 공간과 설비를 확인할 수 있습니다.</p><button id="back-plan">평면도로 돌아가기</button></div>';$('#back-plan').onclick=()=>setView('plan');console.error(e)}}model?.resize();}
+function setLevel(next,id){level=next;syncGarageToggle();selected=id||({SITE:'pool',B1:'parking','1F':'living','2F':'guest-b'})[next];zoom=1;planCenter=null;document.querySelectorAll('[data-level]').forEach(b=>{let on=b.dataset.level===level;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('#roof-label').classList.remove('hidden');renderPicker();renderDetail();renderPlan();if(model)model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});}
+async function setView(next){view=next;syncGarageToggle();document.querySelectorAll('[data-view]').forEach(b=>{let on=b.dataset.view===view;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('#plan').classList.toggle('hidden',view!=='plan');$('#model').classList.toggle('hidden',view!=='3d');$('#viewer-caption').textContent=view==='3d'?'드래그: 회전 · 휠/두 손가락: 확대 · 공간 클릭: 설비':'북쪽 ↑ · 남쪽 ↓ · 확대 후 끌어서 이동 · 방 클릭: 설비';
+ if(view==='3d'&&!model){try{const {createModel}=await import('./model3d.js?v=retreat-30a');model=createModel($('#model'),select);model.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});window.residenceModel=model;}catch(e){$('#model').innerHTML='<div class="error3d"><h2>3D 화면을 열 수 없습니다</h2><p>이 브라우저의 그래픽 기능을 사용할 수 없습니다. 평면도에서 모든 공간과 설비를 확인할 수 있습니다.</p><button id="back-plan">평면도로 돌아가기</button></div>';$('#back-plan').onclick=()=>setView('plan');console.error(e)}}model?.resize();}
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>setLevel(b.dataset.level));document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#reset').onclick=()=>{zoom=1;planCenter=null;renderPlan();model?.reset()};$('#top').onclick=()=>{if(view==='3d')model?.preset('top');else{zoom=1;planCenter=null;renderPlan()}};$('#south').onclick=()=>{if(view==='3d')model?.preset('south');else{setLevel('2F');select('guest-b')}};
+function syncGarageToggle(){$('#garage-label').classList.toggle('hidden',view!=='plan'||level!=='SITE')}
+$('#garage-overlay').onchange=e=>{showGarage=e.target.checked;renderPlan()};
 $('#labels').onchange=e=>{showLabels=e.target.checked;renderPlan();model?.setLabels(showLabels)};for(const id of ['walls','roofs','spa-open'])$('#'+id).onchange=()=>model?.rebuild(level,selected,{lowWalls:$('#walls').checked,roofs:$('#roofs').checked,labels:showLabels,windowsOpen:$('#spa-open').checked});
 $('#download-plan').onclick=()=>{let svg=$('#plan svg').cloneNode(true);let b=extents();svg.setAttribute('viewBox',`${b.x} ${b.z} ${b.w} ${b.d}`);svg.setAttribute('width','1600');svg.setAttribute('height',String(Math.round(1600*b.d/b.w)));const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download=`MY-HOME-${level}.svg`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 const zoomIn=document.createElement('button'),zoomOut=document.createElement('button');zoomIn.textContent='＋ 확대';zoomOut.textContent='− 축소';zoomIn.setAttribute('aria-label','공간 확대');zoomOut.setAttribute('aria-label','공간 축소');$('#reset').after(zoomOut);$('#reset').after(zoomIn);for(const [el,f] of [[zoomIn,1.5],[zoomOut,1/1.5]])el.onclick=()=>{if(view==='3d')model?.zoom(f);else{zoom=Math.max(1,Math.min(6,zoom*f));let r=rooms.find(r=>r.id===selected);planCenter=zoom===1?null:(planCenter||{x:r.x+r.w/2,z:r.z+r.d/2});renderPlan();$('#plan').style.cursor=zoom>1?'grab':'default'}};

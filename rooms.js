@@ -1,4 +1,4 @@
-import {estateOutline,garageOutline,undergroundStalls} from './site-layout.js?v=retreat-29b';
+import {yardShift,estateOutline,garageOutline,undergroundStalls} from './site-layout.js?v=retreat-30a';
 export const C={living:'#e1d8c8',play:'#c9dce3',music:'#ccd4e0',service:'#d6deda',sleep:'#e3d5bb',spa:'#c4dfd8',outdoor:'#b8ceae',hall:'#e6e7df'};
 const D=(side,at,width=1)=>({side,at,width});
 const r=(id,name,level,x,z,w,d,type,items,extra={})=>({id,name,level,x,z,w,d,type,color:C[type],items,...extra});
@@ -158,6 +158,7 @@ update('tennis',{x:85,z:32.8});
 update('gym',{x:85});
 update('outdoor-parking',{z:64});
 update('outdoor-parking-e',{x:84,z:20});
+for(const room of rooms)if(['pool','sun-n','sun-s','lawn','fire-zone'].includes(room.id))room.z-=yardShift;
 export const houseEntrances=rooms.filter(r=>r.entrance);
 export const levelNames={SITE:'전체 부지',B1:'지하 1층','1F':'1층','2F':'2층'};
 export const bounds={SITE:{x:-12,z:-7,w:122,d:82.5},B1:{x:-13,z:-5,w:54,d:47},'1F':{x:-2,z:-3,w:40,d:28},'2F':{x:-2,z:-3,w:40,d:23}};

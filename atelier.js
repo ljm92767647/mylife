@@ -94,7 +94,7 @@ export function atelier(){
   function panel(x,z,w,d,h,c,y,type,room=id){
    const o=box(x,z,w,d,h,c,y,room,{name:type,roughness:type==='water'?.23:.78});skin(o,type);return o;
   }
-  function facade(footprint,rooms,showRoof){
+  function facade(footprint,rooms,showRoof,pathToGate){
    // Low hipped roofs with folded metal seams, cedar soffits and deep eaves.
    const slate='#42535b',edge='#273638',cedar='#b07c51',stone='#c8b699';
    function hip(x,z,w,d,base,rise,cut,room){
@@ -207,7 +207,8 @@ export function atelier(){
    for(let i=0;i<=12;i++)part(deck.x+.08+i*.98,deck.z,.09,deck.d,.12,cedar,3.2);
    if(showRoof)panel(deck.x-.08,deck.z,deck.w+.16,deck.d+.1,.11,slate,3.33,'roof');
    id='lawn';
-   for(const [x,z,s] of [[1,40,1.3],[5,40,1],[11,40,1.1],[26,40,1.25],[32,40,1.4],[36,39,1],[35,18,1.5],[33,22,1.15],[29,25,1.1],[8,25,.65]]){
+   const pool=rooms.find(r=>r.id==='pool'),south=pathToGate.z+pathToGate.d;
+   for(const [x,z,s] of [[1,south-2,1.3],[5,south-2,1],[11,south-2,1.1],[26,south-2,1.25],[32,south-2,1.4],[36,south-3,1],[35,18,1.5],[33,21,1.15],[29,22,1.1],[8,pool.z-4,.65]]){
     part(x-.11,z-.11,.22,.22,2*s,teak,0,'round');
     for(let i=0;i<6;i++){
      const a=i*2.4,t=s*(1.25+i*.08);
@@ -215,10 +216,11 @@ export function atelier(){
     }
    }
    id=null;
-   for(let i=0;i<20;i++)part(16.05,22.43+i*.98,1.9,.92,.036,'#dfd6c5',.035);
+   const n=Math.ceil(pathToGate.d),pitch=pathToGate.d/n;
+   for(let i=0;i<n;i++)part(pathToGate.x+.05,pathToGate.z+.03+i*pitch,pathToGate.w-.1,pitch-.06,.036,'#dfd6c5',.035);
    id='pool';
-   for(const z of [28.56,35])panel(1,z,15,.44,.19,'#f4e6ce',.02,'stone');
-   for(const x of [.6,16])panel(x,28.56,.4,6.88,.19,'#f4e6ce',.02,'stone');
+   for(const z of [pool.z-.44,pool.z+pool.d])panel(pool.x,z,pool.w,.44,.19,'#f4e6ce',.02,'stone');
+   for(const x of [pool.x-.4,pool.x+pool.w])panel(x,pool.z-.44,.4,pool.d+.88,.19,'#f4e6ce',.02,'stone');
   }
   function parking(t){
    id='parking';

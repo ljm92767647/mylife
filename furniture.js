@@ -1,4 +1,4 @@
-import {stalls} from './rooms.js?v=retreat-29b';
+import {stalls} from './rooms.js?v=retreat-30a';
 // All bounding sizes and positions are metres, shared without rescaling by SVG and 3D.
 export function furnishings(r){
  const a=[];

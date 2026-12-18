@@ -1,9 +1,9 @@
-import {atelier} from './atelier.js?v=retreat-29b';
-import {parcels,ramp,gardenPath,gates,fencePieces,estateOutline,garageOutline,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-29b';
+import {atelier} from './atelier.js?v=retreat-30a';
+import {parcels,ramp,gardenPath,gates,fencePieces,estateOutline,garageOutline,outdoorStalls,outdoorAisles,garageAisles} from './site-layout.js?v=retreat-30a';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {rooms,houseEntrances,bounds,footprint,stalls} from './rooms.js?v=retreat-29b';
-import {furnishings} from './furniture.js?v=retreat-29b';
+import {rooms,houseEntrances,bounds,footprint,stalls} from './rooms.js?v=retreat-30a';
+import {furnishings} from './furniture.js?v=retreat-30a';
 export function createModel(host,onSelect){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8eeec');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);
  const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,600);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=5;controls.maxDistance=350;controls.target.set(0,0,0);
@@ -15,7 +15,7 @@ export function createModel(host,onSelect){
  function box(x,z,w,d,h,color,y=0,room=null,extra={}){return addMesh(new THREE.BoxGeometry(w,h,d),mat(color,extra),x+w/2,y+h/2,z+d/2,room)}
  function cylinder(x,z,w,d,h,color,y=0,room=null){return addMesh(new THREE.CylinderGeometry(Math.min(w,d)/2,Math.min(w,d)/2,h,24),mat(color),x+w/2,y+h/2,z+d/2,room)}
  function line(points,color='#fff',room=null){const g=new THREE.BufferGeometry().setFromPoints(points.map(([x,y,z])=>new THREE.Vector3(x-offset.x,y,z-offset.z)));const o=new THREE.Line(g,new THREE.LineBasicMaterial({color}));root.add(o);if(room)o.userData.room=room;return o}
- function text(content,x,z,size=2.3,room=null,color='#1c4142'){const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font='600 30px Arial,"Malgun Gothic",sans-serif';c.width=Math.ceil(ctx.measureText(content).width)+28;c.height=60;ctx.fillStyle='#ffffffe6';ctx.beginPath();ctx.roundRect(1,1,c.width-2,58,8);ctx.fill();ctx.font='600 30px Arial,"Malgun Gothic",sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(content,c.width/2,31);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false}));sprite.position.set(x-offset.x,3.6,z-offset.z);const height=Math.max(.95,size*.45);sprite.scale.set(height*c.width/60,height,1);sprite.visible=options.labels;root.add(sprite);labelSprites.push(sprite);if(room)sprite.userData.room=room;return sprite}
+ function text(content,x,z,size=2.3,room=null,color='#1c4142'){const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font='600 30px Arial,"Malgun Gothic",sans-serif';c.width=Math.ceil(ctx.measureText(content).width)+28;c.height=60;ctx.fillStyle='#ffffffe6';ctx.beginPath();ctx.roundRect(1,1,c.width-2,58,8);ctx.fill();ctx.font='600 30px Arial,"Malgun Gothic",sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(content,c.width/2,31);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false}));sprite.position.set(x-offset.x,3.6,z-offset.z);const height=Math.max(.95,size*.45);sprite.scale.set(height*c.width/60,height,1);sprite.renderOrder=10+labelSprites.length;sprite.visible=options.labels;root.add(sprite);labelSprites.push(sprite);if(room)sprite.userData.room=room;return sprite}
  function doorway(r,o){let x=r.x,z=r.z,axis='x',length=r.w;if(o.side==='s')z+=r.d;if(o.side==='e')x+=r.w;if(o.side==='e'||o.side==='w'){axis='z';length=r.d}return {x,z,axis,length,start:(axis==='x'?x:z)+o.at,end:(axis==='x'?x:z)+o.at+o.width,o,r}}
  function roomWalls(r,list){if(r.type==='hall'&&!r.indoor&&!r.entrance&&!r.passage)return;let h=options.lowWalls?.75:(r.height||2.85);
  const all=(r.entrance?[r]:list).flatMap(v=>[...(v.doors||[]).map(o=>doorway(v,o)),...(v.windows||[]).map(o=>({...doorway(v,o),glass:true})),...(v.openSides||[]).map(side=>({...doorway(v,{side,at:0,width:['n','s'].includes(side)?v.w:v.d}),open:true}))]);
@@ -154,7 +154,7 @@ export function createModel(host,onSelect){
   const left=entry.x+door.at,right=left+door.width;
   const ground=footprint['1F'].flatMap(p=>p[0]===entry.x&&p[1]===17.4?[[entry.x+entry.w,17.4],[entry.x+entry.w,entry.z],[right,entry.z],[right,entry.z-.45],[left,entry.z-.45],[left,entry.z],[entry.x,entry.z],p]:[p]).concat(groundWest);
   const upper=footprint['2F'].concat(westCut);
-  slab(footprint['1F'],'#acbdb7',.1,.08,'living');slab(ground,'#e3e4d9',.18,3.1,'living');slab(upper,'#d7ded3',3.28,3.1,'guest-b');slab(upper,'#46565c',6.38,.15,'guest-b');studio.skin(root.children.at(-1),'roof');detail.facade(footprint,rooms,options.roofs);
+  slab(footprint['1F'],'#acbdb7',.1,.08,'living');slab(ground,'#e3e4d9',.18,3.1,'living');slab(upper,'#d7ded3',3.28,3.1,'guest-b');slab(upper,'#46565c',6.38,.15,'guest-b');studio.skin(root.children.at(-1),'roof');detail.facade(footprint,rooms,options.roofs,gardenPath);
   text('펜션 · 내부 보기',16,12,2.8,'living');
  }
  function entryFacade(r){
@@ -165,7 +165,7 @@ export function createModel(host,onSelect){
   options=previous;
   if(activeLevel==='SITE')text(r.id==='entry-side'?'미닫이문 현관 · 복도 연결':'신발장 현관 · 맨 왼쪽 주방 연결',r.x+r.w/2,r.z+r.d/2,1.5,r.id);
  }
- function parkingLines(list,aisles,room){const basement=room==='parking';for(const t of aisles)box(t.x,t.z,t.w,t.d,.015,basement?'#697a80':'#adc4b7',.075,room);for(const t of list){if(basement)detail.parking(t);else{for(const x of [t.x,t.x+t.w])box(x-.055,t.z,.11,t.d,.015,'#ffffff',.101,room);box(t.x,t.z+(t.z<60?0:t.d-.1),t.w,.1,.015,'#fff',.103,room)}box(t.x,t.z,t.w,t.d,.015,t.ev?'#418e80':basement?'#95a1a4':'#74858b',.08,room);text((t.ev?'EV P':'P')+t.number,t.x+t.w/2,t.z+((basement?Math.floor((t.number-1)/11)%2:t.z>60)?.5:t.d-.5),.7);}}
+ function parkingLines(list,aisles,room){const basement=room==='parking',painted=new Set();for(const t of aisles)box(t.x,t.z,t.w,t.d,.015,basement?'#697a80':'#adc4b7',.075,room);for(const t of list){if(basement)detail.parking(t);else{for(const x of [t.x,t.x+t.w]){const key=t.z+'@'+x.toFixed(3);if(painted.has(key))continue;painted.add(key);box(x-.055,t.z,.11,t.d,.015,'#ffffff',.101,room)}box(t.x,t.z+(t.z<60?0:t.d-.1),t.w,.1,.015,'#fff',.103,room)}box(t.x,t.z,t.w,t.d,.015,t.ev?'#418e80':basement?'#95a1a4':'#74858b',.08,room);text((t.ev?'EV P':'P')+t.number,t.x+t.w/2,t.z+((basement?Math.floor((t.number-1)/11)%2:t.z>60)?.5:t.d-.5),.7);}}
  function boundaries(){for(const f of fencePieces()){const length=f.end-f.start;if(f.axis==='x')box(f.start,f.z-.08,length,.16,1.5,'#869b83');else box(f.x-.08,f.start,.16,length,1.5,'#869b83');}
  for(const g of gates){const horizontal=g.axis==='x';for(const at of [0,g.width])box(g.x+(horizontal?at:0)-.08,g.z+(horizontal?0:at)-.08,.16,.16,1.8,'#506f65');const leaf=g.width/2;for(const at of [0,g.width]){if(horizontal)box(g.x+at-.025,g.z,.05,leaf,1.4,'#668980');else box(g.x,g.z+at-.025,leaf,.05,1.4,'#668980');}text(g.name,g.x+(horizontal?g.width/2:0),g.z+(horizontal?0:g.width/2),1.1);}}
  function drawRamp(base){const t=ramp;let vertices=[];const ranges=[0,1.5,t.d-1.5,t.d],levels=[base,base-.12,base-3.48,base-3.6];for(let i=0;i<3;i++){const a=[t.x,levels[i],t.z+ranges[i]],b=[t.x+t.w,levels[i],t.z+ranges[i]],c=[t.x+t.w,levels[i+1],t.z+ranges[i+1]],d=[t.x,levels[i+1],t.z+ranges[i+1]];vertices.push(...a,...b,...c,...a,...c,...d)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,mat('#a4b8b0',{side:THREE.DoubleSide}));mesh.position.set(-offset.x,0,-offset.z);root.add(mesh);box(t.landing.x,t.landing.z,t.landing.w,t.landing.d,.08,'#afc0b7',base-3.68);text('담장 밖 지하 진출입 · 6 m',-8,11,1.5);}
@@ -182,7 +182,7 @@ export function createModel(host,onSelect){
   for(const z of [6.5,25.5])for(let x=2;x<30;x+=2)detail.part(x,z,1,.085,.014,'#ffce73',.093);
   for(const x of [-2,31])for(let z=7;z<25;z+=2)detail.part(x,z,.085,1,.014,'#ffce73',.093);drawRamp(3.6);basementWalls();}
  else slab(footprint[level],'#acbdb7',-.3,.3);
-  for(const r of list){if(r.id==='parking'){parkingLines(stalls,garageAisles,'parking');drawFurniture(r);text('42대 · EV 8 · 6 m 순환 통로',16,6.5,1.5,'parking');continue;}let f=box(r.x,r.z,r.w,r.d,.075,r.color,r.entrance&&level==='SITE'?.18:r.parent?.012:0,r.id);const finish=studio.finish(r);f.userData.baseColor=finish?.[1]??r.color;f.userData.finish=finish?.[0];floorMeshes.push(f);
+  for(const r of list){if(r.id==='parking'){parkingLines(stalls,garageAisles,'parking');drawFurniture(r);text('42대 · EV 8 · 6 m 순환 통로',16,6.5,1.5,'parking');continue;}let f=box(r.x,r.z,r.w,r.d,r.id.startsWith('outdoor-parking')?.025:.075,r.color,r.entrance&&level==='SITE'?.18:r.parent?.012:0,r.id);const finish=studio.finish(r);f.userData.baseColor=finish?.[1]??r.color;f.userData.finish=finish?.[0];floorMeshes.push(f);
    if(r.id==='pool'){detail.panel(r.x,r.z,r.w,r.d,.13,'#adf6ff',.08,'water',r.id);}
    if(!r.entrance&&((level!=='SITE'&&r.id!=='bbq')||r.indoor))roomWalls(r,list);if(r.entrance)entryFacade(r);if(r.id==='gym'){for(let xx=r.x;xx<r.x+r.w;xx++)line([[xx,.085,r.z],[xx,.085,r.z+r.d]],'#9bb3ae');for(let zz=r.z;zz<r.z+r.d;zz++)line([[r.x,.085,zz],[r.x+r.w,.085,zz]],'#9bb3ae');text('주짓수 · 8 × 6 m',r.x+4.52,r.z+12.32,1.7);for(const t of r.zones){
      const a=r.x+t.x,b=r.z+t.z;
@@ -196,7 +196,7 @@ export function createModel(host,onSelect){
     }}
    if(r.id.startsWith('stairs'))drawStairs(r);else drawFurniture(r);
    if(['futsal','tennis','basket'].includes(r.id))court(r);
-   if(r.indoor){for(const xx of [r.x+.12,r.x+r.w-.12])for(const zz of [r.z+.12,r.z+r.d-.12])box(xx-.07,zz-.07,.14,.14,r.height||3,'#8a9c97',0,r.id);}
+   if(r.indoor&&(!opt.lowWalls||opt.roofs)){for(const xx of [r.x+.12,r.x+r.w-.12])for(const zz of [r.z+.12,r.z+r.d-.12])box(xx-.07,zz-.07,.14,.14,r.height||3,'#8a9c97',0,r.id);}
    if(!(level==='SITE'&&r.id==='bbq')&&(r.roofAlways||((r.roof||r.indoor)&&opt.roofs)))box(r.x-.1,r.z-.1,r.w+.2,r.d+.2,.18,'#647b73',r.height||3,r.id,{transparent:true,opacity:r.roofAlways?.38:.8});
    if(r.id==='bbq'){detail.panel(r.x,r.z,r.w,r.d,.18,'#ca9c75',0,'deck',r.id);for(const xx of [r.x+.15,r.x+r.w-.15])for(const zz of [r.z+.15,r.z+r.d-.15])box(xx-.07,zz-.07,.14,.14,3,'#7f8d7c',.18,r.id);text('주방 바로 앞 · 한 단 +0.18 m',r.x+6,r.z+4.6,1.2);}
    if(r.type!=='hall'&&!r.id.startsWith('outdoor-parking'))text(r.name+(r.south?' · 남향':''),r.x+r.w/2,r.z+r.d/2,r.level==='SITE'?2.8:r.w<5?1.8:2.5,r.id);
@@ -204,14 +204,29 @@ export function createModel(host,onSelect){
   if(level!=='SITE'){text('N · 북쪽',18,-3,2.2);text('S · 남쪽',18,27,2.2,null,'#917440');}
   detail.flush();highlight(selected);resize();reset();
  }
- function highlight(id){for(const f of floorMeshes){f.material=mat(f.userData.baseColor,{name:f.userData.finish||'',emissive:f.userData.room===id?'#396c53':'#000000',emissiveIntensity:.12});if(f.userData.finish)studio.skin(f,f.userData.finish)}}
+ let dirty=true;
+ function invalidate(){dirty=true}
+ function highlight(id){invalidate();for(const f of floorMeshes){f.material=mat(f.userData.baseColor,{name:f.userData.finish||'',emissive:f.userData.room===id?'#396c53':'#000000',emissiveIntensity:.12});if(f.userData.finish)studio.skin(f,f.userData.finish)}}
  function reset(){const site=activeLevel==='SITE';const fit=site?Math.max(1,1.3/camera.aspect):Math.max(1,.82/camera.aspect);camera.position.set((site?85:activeLevel==='B1'?43:38)*fit,(site?85:activeLevel==='B1'?45:39)*fit,(site?95:activeLevel==='B1'?49:42)*fit);controls.target.set(0,0,0);controls.update()}
  function preset(name){const s=activeLevel==='SITE';const fit=Math.max(1,(s?1.4:.9)/camera.aspect);const distance=(s?115:activeLevel==='B1'?56:47)*fit;if(name==='top'){camera.position.set(0,distance*1.2,.01);controls.target.set(0,0,0)}else if(name==='south'){camera.position.set(0,distance*.68,distance);controls.target.set(0,0,0)}controls.update()}
  function zoom(factor){const delta=camera.position.clone().sub(controls.target);delta.multiplyScalar(1/factor);if(delta.length()>controls.minDistance&&delta.length()<controls.maxDistance)camera.position.copy(controls.target).add(delta);controls.update()}
- function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
+ function resize(){invalidate();const w=host.clientWidth,h=host.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
  new ResizeObserver(resize).observe(host);const ray=new THREE.Raycaster();const mouse=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>dragStart={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(!dragStart||Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>6)return;const b=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(selectables).map(h=>h.object.userData.ids?.[h.instanceId]??h.object.userData.room).find(Boolean);if(hit)onSelect(hit)});
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();host.insertAdjacentHTML('beforeend','<p class="viewer-caption">그래픽 화면이 중단되었습니다. 평면도를 사용하거나 페이지를 새로고침해 주세요.</p>')});
- renderer.setAnimationLoop(()=>{if(!host.classList.contains('hidden')){controls.update();renderer.render(scene,camera)}});
+ // At site scale centimetre-separated markings need a tighter depth range.
+ const previousCamera=new THREE.Matrix4();
+
+ renderer.setAnimationLoop(()=>{
+  if(host.classList.contains('hidden'))return;
+  controls.update();
+  camera.updateMatrix();
+  if(!dirty&&camera.matrix.elements.every((v,i)=>Math.abs(v-previousCamera.elements[i])<1e-8))return;
+  const distance=camera.position.distanceTo(controls.target);
+  camera.near=activeLevel==='SITE'?Math.max(.1,Math.min(12,(distance-78)*.25)):0.1;
+  camera.updateProjectionMatrix();
+  renderer.render(scene,camera);
+  previousCamera.copy(camera.matrix);dirty=false;
+ });
  function focus(id){const r=rooms.find(r=>r.id===id);if(!r)return;const center=new THREE.Vector3(r.x+r.w/2-offset.x,0,r.z+r.d/2-offset.z);const distance=Math.max(r.w,r.d)*1.4;controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(distance*.65,distance,distance*.9));controls.update()}
- return {focus,rebuild,highlight,reset,preset,zoom,resize,setLabels(on){labelSprites.forEach(s=>s.visible=on)},info(){return{level:activeLevel,objects:selectables.length,rooms:floorMeshes.length,canvas:renderer.domElement.width+'×'+renderer.domElement.height}}};
+ return {focus,rebuild,highlight,reset,preset,zoom,resize,setLabels(on){invalidate();labelSprites.forEach(s=>s.visible=on)},info(){return{level:activeLevel,objects:selectables.length,rooms:floorMeshes.length,canvas:renderer.domElement.width+'×'+renderer.domElement.height}}};
 }
