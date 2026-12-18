@@ -1,4 +1,10 @@
-Home imagery (illustrative; not actual properties):
+Home imagery for 01 My Homes (user-supplied Pexels downloads; illustrative, not actual properties):
+Seoul — younyoun park / Pexels (photo 28584231) → home-seoul*.jpg
+Busan — nezaket / Pexels (photo 30907125) → home-busan*.jpg
+Retreat — sokil / Pexels (photo 38849673) → home-villa*.jpg
+https://www.pexels.com/license/
+
+Previous home imagery (seoul.jpg, busan.jpg, villa.jpg; no longer shown on 01):
 Seoul — Ryoo Geon Uk / Unsplash
 https://unsplash.com/photos/a-view-of-a-large-city-with-tall-buildings-wBA-3MP911w
 Busan — Ahalya Suresh / Unsplash
